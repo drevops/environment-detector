@@ -34,7 +34,7 @@ The `main` branch ruleset requires these checks:
 | `benchmark-php` | `Benchmark PHP` | A performance comparison that never fails the build |
 | `Audit` | `Audit` | OpenSSF Scorecard. It's skipped on pull requests |
 | `Security` | `Audit` | CodeQL on the workflows and Semgrep on the PHP code |
-| `CodeQL` | None | The CodeQL code scanning result |
+| `CodeQL` | `Audit` | The code scanning result for the CodeQL analysis that the `Security` job uploads |
 
 The ruleset also blocks the merge when CodeQL reports an error or a security alert of high severity or above.
 
