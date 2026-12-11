@@ -67,6 +67,7 @@ Detection is modelled as nested rings. A run wraps from an outer ring down to th
 - **Associative Storage**: Platforms/stacks/contexts stored by ID as keys for O(1) duplicate detection
 - **Environment Variable Priority**: If `ENVIRONMENT_TYPE` is pre-set, it overrides detection
 - **Fallback Safety**: Defaults to `development` type to prevent production settings in dev when a platform is active but its tier is unknown
+- **Copy, Don't Share**: Each platform, stack and context holds its own detection and settings logic in full, even when another class has identical rules. Copy the code into each class; never extract it into a shared helper method in `AbstractPlatform`/`AbstractStack`/`AbstractContext`, a trait or a utility class. Each class must read on its own, so a change to 1 provider is visible in that provider's file and never changes another provider by side effect
 
 ### Usage Flow
 
