@@ -102,7 +102,6 @@ final class AcquiaTest extends PlatformTestCase {
     $config = [
       'acquia_hosting_settings_autoconnect' => FALSE,
     ];
-    // Minimal: no group, no config path, no temp overrides.
     yield 'minimal' => [
       fn(): null => NULL,
       [],
@@ -112,7 +111,6 @@ final class AcquiaTest extends PlatformTestCase {
       ],
       $config,
     ];
-    // Explicit config sync path.
     yield 'explicit config path' => [
       fn() => self::envSet('DRUPAL_CONFIG_PATH', '/app/config/sync'),
       [],
@@ -135,7 +133,6 @@ final class AcquiaTest extends PlatformTestCase {
       ],
       $config,
     ];
-    // Explicit temp path override.
     yield 'explicit temp path' => [
       fn() => self::envSet('DRUPAL_TMP_PATH', '/custom/tmp'),
       [],

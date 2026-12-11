@@ -33,7 +33,6 @@ abstract class AbstractContext implements ContextInterface {
   // phpcs:disable Squiz.WhiteSpace.FunctionSpacing.After
   // @codeCoverageIgnoreStart
   public function contextualize(): void {
-    // Noop.
   }
   // @codeCoverageIgnoreEnd
   // phpcs:enable DrupalPractice.Commenting.CommentEmptyLine.SpacingAfter

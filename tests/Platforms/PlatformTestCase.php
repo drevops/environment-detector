@@ -21,7 +21,6 @@ abstract class PlatformTestCase extends EnvironmentDetectorTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    // Get the platform ID from the test class name.
     $this->platformId = strtolower(str_replace('Test', '', (new \ReflectionClass($this))->getShortName()));
   }
 

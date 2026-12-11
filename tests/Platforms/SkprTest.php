@@ -73,7 +73,6 @@ final class SkprTest extends PlatformTestCase {
       (new Skpr())->contextualize($context);
 
       $this->assertEquals($expected, $settings);
-      // Skpr writes only settings, never config.
       $this->assertSame([], $config);
     }
     finally {
@@ -99,7 +98,6 @@ final class SkprTest extends PlatformTestCase {
         '^127\.0\.0\.1$',
       ],
     ];
-    // Default file paths and the loopback trusted host.
     yield 'defaults' => [
       fn(): null => NULL,
       $base,

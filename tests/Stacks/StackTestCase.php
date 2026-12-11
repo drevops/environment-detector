@@ -21,7 +21,6 @@ abstract class StackTestCase extends EnvironmentDetectorTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    // Get the stack ID from the test class name.
     $this->stackId = strtolower(str_replace('Test', '', (new \ReflectionClass($this))->getShortName()));
   }
 

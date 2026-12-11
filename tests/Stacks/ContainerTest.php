@@ -52,7 +52,6 @@ final class ContainerTest extends StackTestCase {
 
     Environment::init(contextualize: FALSE);
 
-    // A more specific container is detected ahead of the generic one.
     $this->assertSame('ddev', Environment::getActiveStack()?->id());
   }
 
@@ -86,7 +85,6 @@ final class ContainerTest extends StackTestCase {
         ],
       ],
     ];
-    // LOCALDEV_URL adds the site's dev host on top of the allowlist.
     yield 'with localdev url' => [
       fn() => self::envSet('LOCALDEV_URL', 'https://example-site.docker.amazee.io'),
       [
@@ -96,7 +94,6 @@ final class ContainerTest extends StackTestCase {
         ],
       ],
     ];
-    // A bare host with no scheme is handled too.
     yield 'bare host localdev url' => [
       fn() => self::envSet('LOCALDEV_URL', 'mysite.local'),
       [
@@ -116,7 +113,6 @@ final class ContainerTest extends StackTestCase {
         ],
       ],
     ];
-    // The SERVICE_HOSTS env var appends a custom host to the allowlist.
     yield 'single custom service host' => [
       fn() => self::envSet('SERVICE_HOSTS', 'php'),
       [
@@ -125,7 +121,6 @@ final class ContainerTest extends StackTestCase {
         ],
       ],
     ];
-    // Multiple comma-separated hosts are all appended, in order.
     yield 'multiple custom service hosts' => [
       fn() => self::envSet('SERVICE_HOSTS', 'php,cli'),
       [

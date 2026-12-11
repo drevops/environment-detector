@@ -367,7 +367,6 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
     self::envSet('DOCKER', 'TRUE');
     self::envSet('IS_DDEV_PROJECT', 'TRUE');
 
-    // The generic container is the fallback; a more specific container wins.
     $this->assertSame('ddev', Environment::getActiveStack()?->id());
   }
 

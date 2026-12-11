@@ -66,10 +66,6 @@ use DrevOps\EnvironmentDetector\Stacks\StackInterface;
  * may then apply their own context-specific changes on top of the same target.
  * At most one context can be active at a time.
  *
- * The goal of this package is to have enough context changes to cover the most
- * common use cases, but also to allow adding custom contexts to cover the
- * specific use cases within the application.
- *
  * The discovered type is statically cached to be performant. The cache can be
  * reset using the ::reset() method, which resets the active platform, stack
  * and context and the registered platforms, stacks and contexts. Call
@@ -301,8 +297,8 @@ class Environment {
   /**
    * Initialize the environment detector.
    *
-   * Use this only if you need to configure the environment detector before
-   * using it. Otherwise, use the ::is*() or ::is() methods directly.
+   * Call it only to configure the detector before first use. Otherwise, the
+   * ::is*() and ::is() methods are called directly.
    *
    * @code
    * Environment::init(
@@ -406,7 +402,6 @@ class Environment {
       $platform = static::getActivePlatform();
 
       if ($platform instanceof PlatformInterface) {
-        // Use the fallback only when the platform returns no type.
         $type = $platform->type() ?: static::$fallback;
       }
       else {
@@ -511,8 +506,6 @@ class Environment {
     }
 
     static::$platforms[$platform->id()] = $platform;
-    // Reset the active platform to make sure it is recalculated based on the
-    // new platform.
     static::$platform = NULL;
   }
 
@@ -565,8 +558,6 @@ class Environment {
     }
 
     static::$stacks[$stack->id()] = $stack;
-    // Reset the active stack to make sure it is recalculated based on the new
-    // stack.
     static::$stack = NULL;
   }
 
@@ -673,7 +664,6 @@ class Environment {
     }
 
     static::$contexts[$context->id()] = $context;
-    // Reset the detected context to make sure it is recalculated.
     static::$context = NULL;
   }
 

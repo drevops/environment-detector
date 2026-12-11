@@ -16,12 +16,12 @@ abstract class AbstractBenchmark {
   /**
    * Every env var a built-in platform or stack reads to detect itself.
    *
-   * Benchmarks run wherever CI places them, and a CI runner sets its own
-   * platform signals (GitHub Actions exports GITHUB_WORKFLOW, etc.). Left in
-   * place, those would activate a second platform and make detection
-   * non-deterministic, or collide with the scenario a benchmark sets up. The
-   * environment is cleared to this known baseline before each scenario so a
-   * run measures the same thing on every host.
+   * A CI runner exports its own platform signals, such as GITHUB_WORKFLOW on
+   * GitHub Actions. Left set, they activate a second platform and make
+   * detection non-deterministic, or collide with the benchmark scenario.
+   *
+   * Each scenario starts from this cleared baseline, so a run measures the
+   * same thing on every host.
    *
    * @var string[]
    */
