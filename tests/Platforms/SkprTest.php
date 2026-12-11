@@ -155,7 +155,7 @@ final class SkprTest extends PlatformTestCase {
   }
 
   protected static function fixtureDirectory(string $name): string {
-    return dirname(__DIR__) . '/fixtures/skpr/' . $name;
+    return __DIR__ . '/../fixtures/skpr/' . $name;
   }
 
 }
