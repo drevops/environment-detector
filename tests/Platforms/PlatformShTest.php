@@ -42,6 +42,42 @@ final class PlatformShTest extends PlatformTestCase {
           $test->assertTrue(Environment::isPreview());
       },
     ];
+    foreach (['main', 'master', 'release/123', 'hotfix/123'] as $branch) {
+      yield [
+        fn() => self::envSetMultiple([
+          'PLATFORM_ENVIRONMENT_TYPE' => 'development',
+          'PLATFORM_BRANCH' => $branch,
+        ]),
+        Environment::STAGE,
+        function ($test): void {
+            $test->assertTrue(Environment::isStage());
+            $test->assertFalse(Environment::isPreview());
+        },
+      ];
+    }
+    foreach (['release', 'hotfix', 'feature/main'] as $branch) {
+      yield [
+        fn() => self::envSetMultiple([
+          'PLATFORM_ENVIRONMENT_TYPE' => 'development',
+          'PLATFORM_BRANCH' => $branch,
+        ]),
+        Environment::PREVIEW,
+      ];
+    }
+    yield [
+      fn() => self::envSetMultiple([
+        'PLATFORM_ENVIRONMENT_TYPE' => 'staging',
+        'PLATFORM_BRANCH' => 'develop',
+      ]),
+      Environment::STAGE,
+    ];
+    yield [
+      fn() => self::envSetMultiple([
+        'PLATFORM_ENVIRONMENT_TYPE' => 'production',
+        'PLATFORM_BRANCH' => 'feature/foo',
+      ]),
+      Environment::PRODUCTION,
+    ];
     yield [
       fn() => self::envSet('PLATFORM_ENVIRONMENT_TYPE', 'development'),
       Environment::PREVIEW,
