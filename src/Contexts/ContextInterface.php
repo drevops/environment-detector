@@ -7,10 +7,9 @@ namespace DrevOps\EnvironmentDetector\Contexts;
 /**
  * Context interface.
  *
- * Context is a framework/CMS that runs in the environment. Once the context is
- * detected, it can be used to contextualize (apply changes) to the running
- * environment. This can include setting environment variables, changing
- * configuration files, etc.
+ * A context is the framework or CMS that runs in the environment. Once
+ * detected, it applies changes to the running environment, such as setting
+ * environment variables or changing configuration files.
  *
  * @package DrevOps\EnvironmentDetector\Contexts
  */
@@ -27,9 +26,8 @@ interface ContextInterface {
   /**
    * Check if the context is active.
    *
-   * The method takes no arguments; an implementation reads whatever it needs
-   * from the state it holds (for example values injected at construction),
-   * environment variables, or configuration files.
+   * An implementation reads the state it holds (for example values injected
+   * at construction), environment variables, or configuration files.
    *
    * @return bool
    *   TRUE if the context is active, FALSE otherwise.
@@ -39,10 +37,9 @@ interface ContextInterface {
   /**
    * Apply the context.
    *
-   * The method takes no arguments; an implementation applies changes to the
-   * state it holds (for example framework settings injected by reference at
-   * construction, so the changes land in the arrays the framework reads back),
-   * environment variables, or configuration files.
+   * An implementation applies changes to the state it holds, environment
+   * variables, or configuration files. Framework settings injected by
+   * reference at construction let the framework read the changed arrays back.
    */
   public function contextualize(): void;
 

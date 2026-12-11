@@ -7,7 +7,6 @@ namespace DrevOps\EnvironmentDetector\Tests\Platforms;
 use DrevOps\EnvironmentDetector\Environment;
 use DrevOps\EnvironmentDetector\Platforms\Pantheon;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Pantheon::class)]
 #[CoversClass(Environment::class)]
@@ -36,8 +35,8 @@ final class PantheonTest extends PlatformTestCase {
     yield [
       fn() => self::envSet('PANTHEON_ENVIRONMENT', 'test'),
       Environment::STAGE,
-      function (TestCase $test_case): void {
-          $test_case->assertTrue(Environment::isStage());
+      function ($test): void {
+          $test->assertTrue(Environment::isStage());
       },
     ];
     yield [

@@ -66,10 +66,6 @@ use DrevOps\EnvironmentDetector\Stacks\StackInterface;
  * may then apply their own context-specific changes on top of the same target.
  * At most one context can be active at a time.
  *
- * The goal of this package is to have enough context changes to cover the most
- * common use cases, but also to allow adding custom contexts to cover the
- * specific use cases within the application.
- *
  * The discovered type is statically cached to be performant. The cache can be
  * reset using the ::reset() method, which resets the active platform, stack
  * and context and the registered platforms, stacks and contexts. Call
@@ -159,7 +155,7 @@ class Environment {
   /**
    * Pre-defined platform classes.
    *
-   * @var array<string>
+   * @var array<class-string<PlatformInterface>>
    */
   protected const PLATFORMS = [
     Acquia::class,
@@ -179,7 +175,7 @@ class Environment {
    * The generic Container and Native fallbacks are appended in
    * collectStacks() so they always run after these and any user additions.
    *
-   * @var array<string>
+   * @var array<class-string<StackInterface>>
    */
   protected const STACKS = [
     Ddev::class,
@@ -301,8 +297,8 @@ class Environment {
   /**
    * Initialize the environment detector.
    *
-   * Use this only if you need to configure the environment detector before
-   * using it. Otherwise, use the ::is*() or ::is() methods directly.
+   * Call it only to configure the detector before first use. Otherwise, the
+   * ::is*() and ::is() methods are called directly.
    *
    * @code
    * Environment::init(
@@ -406,7 +402,6 @@ class Environment {
       $platform = static::getActivePlatform();
 
       if ($platform instanceof PlatformInterface) {
-        // Use the fallback only when the platform returns no type.
         $type = $platform->type() ?: static::$fallback;
       }
       else {
@@ -432,7 +427,7 @@ class Environment {
       foreach (static::collectPlatforms() as $platform) {
         if ($platform->active()) {
           if ($active !== NULL) {
-            throw new \Exception('Multiple active environment platforms detected: ' . $active->id() . ' and ' . $platform->id());
+            throw new \Exception(sprintf('Multiple active environment platforms detected: %s and %s', $active->id(), $platform->id()));
           }
           $active = $platform;
         }
@@ -511,8 +506,6 @@ class Environment {
     }
 
     static::$platforms[$platform->id()] = $platform;
-    // Reset the active platform to make sure it is recalculated based on the
-    // new platform.
     static::$platform = NULL;
   }
 
@@ -565,8 +558,6 @@ class Environment {
     }
 
     static::$stacks[$stack->id()] = $stack;
-    // Reset the active stack to make sure it is recalculated based on the new
-    // stack.
     static::$stack = NULL;
   }
 
@@ -598,7 +589,7 @@ class Environment {
       foreach (static::collectContexts() as $context) {
         if ($context->active()) {
           if ($active !== NULL) {
-            throw new \Exception('Multiple active contexts detected: ' . $active->id() . ' and ' . $context->id());
+            throw new \Exception(sprintf('Multiple active contexts detected: %s and %s', $active->id(), $context->id()));
           }
           $active = $context;
         }
@@ -613,7 +604,7 @@ class Environment {
   /**
    * Get the list of registered contexts.
    *
-   * @param array<int, \DrevOps\EnvironmentDetector\Contexts\ContextInterface|class-string<\DrevOps\EnvironmentDetector\Contexts\ContextInterface>> $additional
+   * @param array<int,\DrevOps\EnvironmentDetector\Contexts\ContextInterface|class-string<\DrevOps\EnvironmentDetector\Contexts\ContextInterface>> $additional
    *   An array of additional contexts or class names to register.
    *
    * @return \DrevOps\EnvironmentDetector\Contexts\ContextInterface[]
@@ -673,7 +664,6 @@ class Environment {
     }
 
     static::$contexts[$context->id()] = $context;
-    // Reset the detected context to make sure it is recalculated.
     static::$context = NULL;
   }
 

@@ -16,11 +16,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class LagoonTest extends PlatformTestCase {
 
   public static function dataProviderActive(): \Iterator|array {
-    return [
-      yield [fn(): null => NULL, FALSE],
-      yield [fn() => self::envSet('LAGOON_KUBERNETES', 'myproject'), TRUE],
-      yield [fn() => self::envSet('LAGOON_PROJECT', 'myproject'), FALSE],
-    ];
+    yield [fn(): null => NULL, FALSE];
+    yield [fn() => self::envSet('LAGOON_KUBERNETES', 'myproject'), TRUE];
+    yield [fn() => self::envSet('LAGOON_PROJECT', 'myproject'), FALSE];
   }
 
   public static function dataProviderType(): array {
@@ -119,7 +117,6 @@ final class LagoonTest extends PlatformTestCase {
     (new Lagoon())->contextualize($context);
 
     $this->assertEquals($expected, $settings);
-    // Lagoon writes only settings, never config.
     $this->assertSame([], $config);
   }
 

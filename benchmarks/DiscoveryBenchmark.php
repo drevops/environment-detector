@@ -14,8 +14,8 @@ use PhpBench\Attributes as Bench;
  * Benchmarks how registering extra rings scales the cold detection cost.
  *
  * Every subject resets the detector at the start of each revolution, so each
- * measurement registers the additional rings and runs a full discovery rather
- * than rebuilding the input and returning early from a warm init().
+ * measurement registers the additional rings and runs a full discovery. A warm
+ * init() would rebuild the input and return early instead.
  *
  * @package DrevOps\EnvironmentDetector\Benchmarks
  */
@@ -62,7 +62,6 @@ class DiscoveryBenchmark extends AbstractBenchmark {
         }
 
         public function contextualize(ContextInterface $context): void {
-          // No-op for benchmark.
         }
 
       };
@@ -112,7 +111,6 @@ class DiscoveryBenchmark extends AbstractBenchmark {
         }
 
         public function contextualize(ContextInterface $context): void {
-          // No-op for benchmark.
         }
 
       };
@@ -162,7 +160,6 @@ class DiscoveryBenchmark extends AbstractBenchmark {
         }
 
         public function contextualize(): void {
-          // No-op for benchmark.
         }
 
       };

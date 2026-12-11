@@ -51,13 +51,12 @@ class Acquia extends AbstractPlatform implements DrupalContextualizerInterface {
     // Delay the initial database connection.
     $config['acquia_hosting_settings_autoconnect'] = FALSE;
 
-    // Let Drupal create an .htaccess file in writable directories.
     $settings['auto_create_htaccess'] = TRUE;
 
     $group = getenv('AH_SITE_GROUP');
 
-    // Include the Acquia-provided settings file for the site group. It defines,
-    // among other things, the config_vcs_directory read below.
+    // The Acquia-provided site group settings file defines the
+    // config_vcs_directory read below.
     if (is_string($group) && $group !== '') {
       $file = getenv('DRUPAL_ACQUIA_SETTINGS_FILE') ?: sprintf('/var/www/site-php/%s/%s-settings.inc', $group, $group);
       // @codeCoverageIgnoreStart

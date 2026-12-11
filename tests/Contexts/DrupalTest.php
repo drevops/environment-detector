@@ -36,7 +36,6 @@ final class DrupalTest extends EnvironmentDetectorTestCase {
     $context = new Drupal($settings, $config);
     $context->contextualize();
 
-    // The context writes the type and the universal loopback set.
     $this->assertSame([
       'hash_salt' => 'abc',
       'environment' => Environment::LOCAL,

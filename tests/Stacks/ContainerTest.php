@@ -17,12 +17,12 @@ final class ContainerTest extends StackTestCase {
 
   public static function dataProviderActive(): \Iterator|array {
     yield [fn(): null => NULL, FALSE];
-    yield [fn(): null => self::envSet('DOCKER', 'TRUE'), TRUE];
-    yield [fn(): null => self::envSet('container', 'TRUE'), TRUE];
+    yield [fn() => self::envSet('DOCKER', 'TRUE'), TRUE];
+    yield [fn() => self::envSet('container', 'TRUE'), TRUE];
     // A specific container's marker activates that stack (DDEV, Lando), not
     // the generic container.
-    yield [fn(): null => self::envSet('IS_DDEV_PROJECT', 'TRUE'), FALSE];
-    yield [fn(): null => self::envSet('LANDO_INFO', 'TRUE'), FALSE];
+    yield [fn() => self::envSet('IS_DDEV_PROJECT', 'TRUE'), FALSE];
+    yield [fn() => self::envSet('LANDO_INFO', 'TRUE'), FALSE];
     // A more specific container takes precedence over the generic one.
     yield [
       function (): void {
@@ -52,7 +52,6 @@ final class ContainerTest extends StackTestCase {
 
     Environment::init(contextualize: FALSE);
 
-    // A more specific container is detected ahead of the generic one.
     $this->assertSame('ddev', Environment::getActiveStack()?->id());
   }
 
@@ -86,9 +85,8 @@ final class ContainerTest extends StackTestCase {
         ],
       ],
     ];
-    // LOCALDEV_URL adds the site's dev host on top of the allowlist.
     yield 'with localdev url' => [
-      fn(): null => self::envSet('LOCALDEV_URL', 'https://example-site.docker.amazee.io'),
+      fn() => self::envSet('LOCALDEV_URL', 'https://example-site.docker.amazee.io'),
       [
         'trusted_host_patterns' => [
           '^(web|app|webserver|nginx|apache|apache2)$',
@@ -96,9 +94,8 @@ final class ContainerTest extends StackTestCase {
         ],
       ],
     ];
-    // A bare host with no scheme is handled too.
     yield 'bare host localdev url' => [
-      fn(): null => self::envSet('LOCALDEV_URL', 'mysite.local'),
+      fn() => self::envSet('LOCALDEV_URL', 'mysite.local'),
       [
         'trusted_host_patterns' => [
           '^(web|app|webserver|nginx|apache|apache2)$',
@@ -108,7 +105,7 @@ final class ContainerTest extends StackTestCase {
     ];
     // A port and path are stripped down to the host.
     yield 'localdev url with port and path' => [
-      fn(): null => self::envSet('LOCALDEV_URL', 'https://example-site.docker.amazee.io:8080/subpath'),
+      fn() => self::envSet('LOCALDEV_URL', 'https://example-site.docker.amazee.io:8080/subpath'),
       [
         'trusted_host_patterns' => [
           '^(web|app|webserver|nginx|apache|apache2)$',
@@ -116,18 +113,16 @@ final class ContainerTest extends StackTestCase {
         ],
       ],
     ];
-    // The SERVICE_HOSTS env var appends a custom host to the allowlist.
     yield 'single custom service host' => [
-      fn(): null => self::envSet('SERVICE_HOSTS', 'php'),
+      fn() => self::envSet('SERVICE_HOSTS', 'php'),
       [
         'trusted_host_patterns' => [
           '^(web|app|webserver|nginx|apache|apache2|php)$',
         ],
       ],
     ];
-    // Multiple comma-separated hosts are all appended, in order.
     yield 'multiple custom service hosts' => [
-      fn(): null => self::envSet('SERVICE_HOSTS', 'php,cli'),
+      fn() => self::envSet('SERVICE_HOSTS', 'php,cli'),
       [
         'trusted_host_patterns' => [
           '^(web|app|webserver|nginx|apache|apache2|php|cli)$',
@@ -136,7 +131,7 @@ final class ContainerTest extends StackTestCase {
     ];
     // Surrounding whitespace is trimmed and blank entries are dropped.
     yield 'whitespace and blank service hosts' => [
-      fn(): null => self::envSet('SERVICE_HOSTS', ' php , , cli ,'),
+      fn() => self::envSet('SERVICE_HOSTS', ' php , , cli ,'),
       [
         'trusted_host_patterns' => [
           '^(web|app|webserver|nginx|apache|apache2|php|cli)$',
@@ -146,7 +141,7 @@ final class ContainerTest extends StackTestCase {
     // A regex metacharacter in a custom host is escaped, so the dot stays
     // literal and cannot widen the trusted-host match.
     yield 'custom service host is regex-escaped' => [
-      fn(): null => self::envSet('SERVICE_HOSTS', 'php.internal'),
+      fn() => self::envSet('SERVICE_HOSTS', 'php.internal'),
       [
         'trusted_host_patterns' => [
           '^(web|app|webserver|nginx|apache|apache2|php\.internal)$',
@@ -155,7 +150,7 @@ final class ContainerTest extends StackTestCase {
     ];
     // A custom host duplicating a built-in is emitted only once.
     yield 'duplicate built-in service host' => [
-      fn(): null => self::envSet('SERVICE_HOSTS', 'web,php'),
+      fn() => self::envSet('SERVICE_HOSTS', 'web,php'),
       [
         'trusted_host_patterns' => [
           '^(web|app|webserver|nginx|apache|apache2|php)$',

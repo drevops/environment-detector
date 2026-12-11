@@ -35,9 +35,9 @@ class Skpr extends AbstractPlatform implements DrupalContextualizerInterface {
     // Any other value is an environment with an arbitrary name, which is
     // ephemeral by nature - a preview.
     return match (getenv('SKPR_ENV')) {
-      'prod' => Environment::PRODUCTION,
-      'stg' => Environment::STAGE,
       'dev' => Environment::DEVELOPMENT,
+      'stg' => Environment::STAGE,
+      'prod' => Environment::PRODUCTION,
       default => Environment::PREVIEW,
     };
   }
@@ -71,7 +71,7 @@ class Skpr extends AbstractPlatform implements DrupalContextualizerInterface {
     // real Skpr runtime, so the loop body cannot be reached from tests.
     foreach ($skpr->hostNames() as $hostname) {
       // @codeCoverageIgnoreStart
-      $settings['trusted_host_patterns'][] = '^' . preg_quote($hostname) . '$';
+      $settings['trusted_host_patterns'][] = '^' . preg_quote($hostname, '#') . '$';
       // @codeCoverageIgnoreEnd
     }
 

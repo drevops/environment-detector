@@ -21,15 +21,14 @@ abstract class PlatformTestCase extends EnvironmentDetectorTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    // Get the platform ID from the test class name.
     $this->platformId = strtolower(str_replace('Test', '', (new \ReflectionClass($this))->getShortName()));
   }
 
   #[DataProvider('dataProviderActive')]
-  public function testActive(callable $before, bool $expect_equals, ?callable $after = NULL): void {
+  public function testActive(callable $before, bool $expect_active, ?callable $after = NULL): void {
     $before();
 
-    if ($expect_equals) {
+    if ($expect_active) {
       $this->assertSame($this->platformId, Environment::getActivePlatform()?->id(), sprintf('Platform ID is %s', $this->platformId));
     }
     else {

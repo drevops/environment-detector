@@ -12,9 +12,9 @@ use PhpBench\Attributes as Bench;
  * Benchmarks the real cold detection and contextualization paths.
  *
  * Each subject neutralizes the ambient environment and sets up its scenario
- * once per iteration, then resets the detector at the start of each revolution
- * so the full once-per-request cost - discovery, type resolution and settings
- * application - is measured rather than the early return a warm init() takes.
+ * once per iteration, then resets the detector on every revolution. Each
+ * revolution measures the full once-per-request cost of discovery, type
+ * resolution and settings application, not the early return of a warm init().
  *
  * @package DrevOps\EnvironmentDetector\Benchmarks
  */

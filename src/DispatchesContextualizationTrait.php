@@ -11,9 +11,6 @@ use DrevOps\EnvironmentDetector\Contexts\DrupalContextualizerInterface;
 /**
  * Dispatches a context to the matching per-context method on a ring.
  *
- * Shared by platforms and stacks so both apply context-specific settings the
- * same way.
- *
  * @package DrevOps\EnvironmentDetector
  */
 trait DispatchesContextualizationTrait {

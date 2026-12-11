@@ -154,8 +154,8 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
   }
 
   public function testMultipleActiveContextsException(): void {
-    $context1 = $this->mockContext(TRUE, 'active-id');
-    $context2 = $this->mockContext(TRUE, 'active-id-2');
+    $context1 = $this->mockContext(TRUE, id: 'active-id');
+    $context2 = $this->mockContext(TRUE, id: 'active-id-2');
 
     $this->expectException(\Exception::class);
     $this->expectExceptionMessageMatches('/Multiple active contexts detected/');
@@ -184,8 +184,8 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
   }
 
   public function testDuplicateContextIdsException(): void {
-    $context1 = $this->mockContext(FALSE, 'duplicate-id');
-    $context2 = $this->mockContext(FALSE, 'duplicate-id');
+    $context1 = $this->mockContext(FALSE, id: 'duplicate-id');
+    $context2 = $this->mockContext(FALSE, id: 'duplicate-id');
 
     $this->expectException(\InvalidArgumentException::class);
     $this->expectExceptionMessage('Context with ID "duplicate-id" is already registered');
@@ -225,7 +225,7 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
 
   #[DataProvider('dataProviderContextualization')]
   public function testContextualization(bool $contextualize, bool $has_active_context, int $expected_context_calls, int $expected_platform_calls): void {
-    $mock_context = $this->mockContext($has_active_context, 'test-context');
+    $mock_context = $this->mockContext($has_active_context, id: 'test-context');
     $mock_platform = $this->mockPlatform(Environment::STAGE, TRUE, id: 'test-platform');
 
     // @phpstan-ignore-next-line
@@ -251,26 +251,26 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
   public function testActiveStackGetsContextualized(): void {
     $this->requireBareMetalHost();
 
-    $context = $this->mockContext(TRUE, 'stacks-context');
+    $context = $this->mockContext(TRUE, id: 'stacks-context');
     $platform = $this->mockPlatform(Environment::STAGE, TRUE, id: 'stacks-platform');
 
-    $stack_active = $this->mockStack(TRUE, id: 'stack-active');
-    $stack_other = $this->mockStack(TRUE, id: 'stack-other');
-    $stack_inactive = $this->mockStack(FALSE, id: 'stack-inactive');
+    $active_stack = $this->mockStack(TRUE, id: 'stack-active');
+    $other_stack = $this->mockStack(TRUE, id: 'stack-other');
+    $inactive_stack = $this->mockStack(FALSE, id: 'stack-inactive');
 
     // Only the single active stack is contextualized; the rest are never
     // consulted once a match is found.
     // @phpstan-ignore-next-line
-    $stack_active->expects($this->once())->method('contextualize')->with($context);
+    $active_stack->expects($this->once())->method('contextualize')->with($context);
     // @phpstan-ignore-next-line
-    $stack_other->expects($this->never())->method('contextualize');
+    $other_stack->expects($this->never())->method('contextualize');
     // @phpstan-ignore-next-line
-    $stack_inactive->expects($this->never())->method('contextualize');
+    $inactive_stack->expects($this->never())->method('contextualize');
 
     Environment::init(
       contextualize: TRUE,
       platforms: [$platform],
-      stacks: [$stack_active, $stack_other, $stack_inactive],
+      stacks: [$active_stack, $other_stack, $inactive_stack],
       contexts: [$context],
     );
 
@@ -284,9 +284,9 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
     self::envSet('AH_SITE_ENVIRONMENT', 'prod');
     self::envSet('DOCKER', 'TRUE');
 
-    /** @var array<string, mixed> $settings */
+    /** @var array<string,mixed> $settings */
     $settings = ['hash_salt' => 'abc'];
-    /** @var array<string, mixed> $config */
+    /** @var array<string,mixed> $config */
     $config = [];
 
     Environment::init(contexts: [new Drupal($settings, $config)]);
@@ -367,7 +367,6 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
     self::envSet('DOCKER', 'TRUE');
     self::envSet('IS_DDEV_PROJECT', 'TRUE');
 
-    // The generic container is the fallback; a more specific container wins.
     $this->assertSame('ddev', Environment::getActiveStack()?->id());
   }
 
