@@ -46,6 +46,12 @@ abstract class AbstractPlatform implements PlatformInterface {
    *   for the development branch, and 'preview' for any other branch.
    */
   protected function typeFromBranch(string $branch): string {
+    // Checked first, so an overridden development branch wins over the stage
+    // branch names.
+    if ($branch === static::DEVELOPMENT_BRANCH) {
+      return Environment::DEVELOPMENT;
+    }
+
     if ($branch === 'main' || $branch === 'master') {
       return Environment::STAGE;
     }
@@ -53,10 +59,6 @@ abstract class AbstractPlatform implements PlatformInterface {
     // Release and hotfix branches are cut for pre-production sign-off.
     if (str_starts_with($branch, 'release/') || str_starts_with($branch, 'hotfix/')) {
       return Environment::STAGE;
-    }
-
-    if ($branch === static::DEVELOPMENT_BRANCH) {
-      return Environment::DEVELOPMENT;
     }
 
     // Any other branch is an ephemeral per-branch build - a preview.
