@@ -34,7 +34,7 @@ class Container extends AbstractStack implements DrupalContextualizerInterface {
    *
    * @var array<class-string,bool>
    */
-  protected static array $cachedIsContainer = [];
+  protected static array $cachedContainerProbes = [];
 
   /**
    * {@inheritdoc}
@@ -52,14 +52,14 @@ class Container extends AbstractStack implements DrupalContextualizerInterface {
   public function isContainer(): bool {
     // Containerisation is fixed for the process lifetime, so the probe result
     // is cached. A subclass overriding isContainer() bypasses the cache.
-    return self::$cachedIsContainer[static::class] ??= $this->detectContainer();
+    return self::$cachedContainerProbes[static::class] ??= $this->detectContainer();
   }
 
   /**
    * Reset the cached container probes so the next detection re-runs them.
    */
   public static function resetCache(): void {
-    self::$cachedIsContainer = [];
+    self::$cachedContainerProbes = [];
   }
 
   /**
