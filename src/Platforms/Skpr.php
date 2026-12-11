@@ -71,7 +71,7 @@ class Skpr extends AbstractPlatform implements DrupalContextualizerInterface {
     // real Skpr runtime, so the loop body cannot be reached from tests.
     foreach ($skpr->hostNames() as $hostname) {
       // @codeCoverageIgnoreStart
-      $settings['trusted_host_patterns'][] = '^' . preg_quote($hostname) . '$';
+      $settings['trusted_host_patterns'][] = '^' . preg_quote($hostname, '#') . '$';
       // @codeCoverageIgnoreEnd
     }
 
