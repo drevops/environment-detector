@@ -432,7 +432,7 @@ class Environment {
       foreach (static::collectPlatforms() as $platform) {
         if ($platform->active()) {
           if ($active !== NULL) {
-            throw new \Exception('Multiple active environment platforms detected: ' . $active->id() . ' and ' . $platform->id());
+            throw new \Exception(sprintf('Multiple active environment platforms detected: %s and %s', $active->id(), $platform->id()));
           }
           $active = $platform;
         }
@@ -598,7 +598,7 @@ class Environment {
       foreach (static::collectContexts() as $context) {
         if ($context->active()) {
           if ($active !== NULL) {
-            throw new \Exception('Multiple active contexts detected: ' . $active->id() . ' and ' . $context->id());
+            throw new \Exception(sprintf('Multiple active contexts detected: %s and %s', $active->id(), $context->id()));
           }
           $active = $context;
         }
