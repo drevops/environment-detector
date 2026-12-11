@@ -20,15 +20,23 @@ To compare the detection performance against the committed baseline, run `compos
 
 Follow these rules for every pull request:
 
-- Open the pull request against `main`.
+- Work on a branch, or on a fork if you can't push to this repository.
 - Add tests with every feature and every bug fix. A test for a bug fix fails without the fix.
-- Make every check on the pull request pass. The `main` branch ruleset blocks the merge until they do.
+- Fix every issue that `composer lint` reports.
+- Open the pull request against `main`, and keep its branch up to date with `main`.
+- Make every required check pass. The `main` branch ruleset blocks the merge until they do.
 
-The checks come from these workflows:
+The `main` branch ruleset requires these checks:
 
-- `Test PHP`
-- `Benchmark PHP`, which posts a performance comparison and never fails the build
-- `Audit`, which scans the code with CodeQL and Semgrep
+| Check | Workflow | What it runs |
+|---|---|---|
+| `PHP 8.3, Deps normal, ubuntu-latest` and the 7 other `PHP` jobs | `Test PHP` | The tests on PHP 8.3 to 8.6, with normal and lowest dependencies. The PHP 8.4 normal job also runs `composer lint` and the coverage threshold |
+| `benchmark-php` | `Benchmark PHP` | A performance comparison that never fails the build |
+| `Audit` | `Audit` | OpenSSF Scorecard. It's skipped on pull requests |
+| `Security` | `Audit` | CodeQL on the workflows and Semgrep on the PHP code |
+| `CodeQL` | None | The CodeQL code scanning result |
+
+The ruleset also blocks the merge when CodeQL reports an error or a security alert of high severity or above.
 
 To report a security issue, follow [`SECURITY.md`](SECURITY.md) instead of opening a pull request.
 
