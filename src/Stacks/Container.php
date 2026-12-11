@@ -27,9 +27,14 @@ class Container extends AbstractStack implements DrupalContextualizerInterface {
   public const SERVICE_HOSTS = ['web', 'app', 'webserver', 'nginx', 'apache', 'apache2'];
 
   /**
-   * Cached result of the container probe, shared across the run.
+   * Cached container probe results for the run, keyed by stack class.
+   *
+   * Keyed per class, so a subclass overriding detectContainer() never reads
+   * or overwrites the result of another class.
+   *
+   * @var array<class-string,bool>
    */
-  protected static ?bool $cachedIsContainer = NULL;
+  protected static array $cachedContainerProbes = [];
 
   /**
    * {@inheritdoc}
@@ -47,14 +52,14 @@ class Container extends AbstractStack implements DrupalContextualizerInterface {
   public function isContainer(): bool {
     // Containerisation is fixed for the process lifetime, so the probe result
     // is cached. A subclass overriding isContainer() bypasses the cache.
-    return self::$cachedIsContainer ??= $this->detectContainer();
+    return self::$cachedContainerProbes[static::class] ??= $this->detectContainer();
   }
 
   /**
-   * Reset the cached container probe so the next detection re-runs it.
+   * Reset the cached container probes so the next detection re-runs them.
    */
   public static function resetCache(): void {
-    self::$cachedIsContainer = NULL;
+    self::$cachedContainerProbes = [];
   }
 
   /**

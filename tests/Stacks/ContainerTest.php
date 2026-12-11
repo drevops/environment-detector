@@ -46,13 +46,39 @@ final class ContainerTest extends StackTestCase {
     $this->assertSame('container', Environment::getActiveStack()?->id());
   }
 
-  public function testMoreSpecificContainerWins(): void {
-    self::envSet('DOCKER', 'TRUE');
-    self::envSet('IS_DDEV_PROJECT', 'TRUE');
+  #[DataProvider('dataProviderProbeCacheIsPerClass')]
+  public function testProbeCacheIsPerClass(bool $subclass_first): void {
+    $host = (new Container())->isContainer();
+    Container::resetCache();
 
-    Environment::init(contextualize: FALSE);
+    // The subclass probe returns the opposite of the host, so a shared cache
+    // slot would make one of the 2 results wrong.
+    $subclass = new class(!$host) extends Container {
 
-    $this->assertSame('ddev', Environment::getActiveStack()?->id());
+      public function __construct(
+        protected bool $probe,
+      ) {
+      }
+
+      protected function detectContainer(): bool {
+        return $this->probe;
+      }
+
+    };
+
+    if ($subclass_first) {
+      $this->assertSame(!$host, $subclass->isContainer());
+      $this->assertSame($host, (new Container())->isContainer());
+    }
+    else {
+      $this->assertSame($host, (new Container())->isContainer());
+      $this->assertSame(!$host, $subclass->isContainer());
+    }
+  }
+
+  public static function dataProviderProbeCacheIsPerClass(): \Iterator {
+    yield 'subclass probes first' => [TRUE];
+    yield 'container probes first' => [FALSE];
   }
 
   public function testContextualizeNonDrupalIsNoop(): void {

@@ -6,7 +6,7 @@ This PHPBench suite measures the environment detector's real hot paths. Run `com
 
 - **`DetectionBenchmark`** - the once-per-request cold path. Each subject resets the detector every revolution, so the measurement covers a full discovery, type resolution and settings application. A warm `init()` returns early and would skip all 3. Subjects: local (no platform, no context), an active Drupal context on the native and container stacks, an active platform resolving its type, and the full platform + stack + context path.
 - **`InitBenchmark`** - repeated `isProd()` checks on a warm environment. The detector resets once per iteration, so the measured cost is the repeated checks after detection settles.
-- **`DiscoveryBenchmark`** - how registering extra platforms/stacks/contexts (0, 1, 2, 5, 10) scales the cold detection cost.
+- **`DiscoveryBenchmark`** - how registering extra platforms/stacks/contexts (0, 1, 2, 5, 10) scales the cold detection cost. Each subject calls `active()` on every entry of the ring it extends.
 
 Each `DetectionBenchmark` subject checks which stack the host resolves before it measures. `benchDetectLocal`, `benchDetectDrupalNative` and `benchDetectPlatform` need the native stack. `benchDetectDrupalContainer` and `benchDetectFullStack` need the container stack. The container probe also reads `/.dockerenv` and `/proc/1/cgroup`, so clearing env vars can't hide a container host. Run the suite outside a container, because on a container host the native subjects report an error.
 
