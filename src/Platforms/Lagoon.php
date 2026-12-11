@@ -38,9 +38,8 @@ class Lagoon extends AbstractPlatform implements DrupalContextualizerInterface {
     }
 
     // Anything Lagoon does not type as 'production' or 'development' is not one
-    // of the persistent tiers, so it is an ephemeral preview. Lagoon has no
-    // stage type, so a 'development' environment is narrowed to a tier by its
-    // deployed branch below.
+    // of the persistent tiers, so it is an ephemeral preview. A 'development'
+    // environment is narrowed to a tier by its deployed branch below.
     if ($env_type !== 'development') {
       return Environment::PREVIEW;
     }
@@ -54,22 +53,7 @@ class Lagoon extends AbstractPlatform implements DrupalContextualizerInterface {
       return Environment::PRODUCTION;
     }
 
-    // `main`/`master` is a stage when production runs on another branch.
-    if ($branch === 'main' || $branch === 'master') {
-      return Environment::STAGE;
-    }
-
-    // Release and hotfix branches are cut for pre-production sign-off.
-    if (str_starts_with($branch, 'release/') || str_starts_with($branch, 'hotfix/')) {
-      return Environment::STAGE;
-    }
-
-    if ($branch === static::DEVELOPMENT_BRANCH) {
-      return Environment::DEVELOPMENT;
-    }
-
-    // Any other branch is an ephemeral per-branch build - a preview.
-    return Environment::PREVIEW;
+    return $this->typeFromBranch($branch);
   }
 
   /**

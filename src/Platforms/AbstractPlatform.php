@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DrevOps\EnvironmentDetector\Platforms;
 
 use DrevOps\EnvironmentDetector\DispatchesContextualizationTrait;
+use DrevOps\EnvironmentDetector\Environment;
 
 /**
  * Abstract platform.
@@ -32,6 +33,34 @@ abstract class AbstractPlatform implements PlatformInterface {
    */
   public function id(): string {
     return static::ID;
+  }
+
+  /**
+   * Resolves the type of a non-production environment from its Git branch.
+   *
+   * @param string $branch
+   *   The deployed Git branch, or an empty string when it is unknown.
+   *
+   * @return string
+   *   'stage' for 'main', 'master', 'release/*' and 'hotfix/*', 'development'
+   *   for the development branch, and 'preview' for any other branch.
+   */
+  protected function typeFromBranch(string $branch): string {
+    if ($branch === 'main' || $branch === 'master') {
+      return Environment::STAGE;
+    }
+
+    // Release and hotfix branches are cut for pre-production sign-off.
+    if (str_starts_with($branch, 'release/') || str_starts_with($branch, 'hotfix/')) {
+      return Environment::STAGE;
+    }
+
+    if ($branch === static::DEVELOPMENT_BRANCH) {
+      return Environment::DEVELOPMENT;
+    }
+
+    // Any other branch is an ephemeral per-branch build - a preview.
+    return Environment::PREVIEW;
   }
 
 }

@@ -42,18 +42,26 @@ final class PlatformShTest extends PlatformTestCase {
           $test->assertTrue(Environment::isPreview());
       },
     ];
-    // Unlike Lagoon, the stage branches are not narrowed to stage.
     foreach (['main', 'master', 'release/123', 'hotfix/123'] as $branch) {
       yield [
         fn() => self::envSetMultiple([
           'PLATFORM_ENVIRONMENT_TYPE' => 'development',
           'PLATFORM_BRANCH' => $branch,
         ]),
-        Environment::PREVIEW,
+        Environment::STAGE,
         function ($test): void {
-            $test->assertTrue(Environment::isPreview());
-            $test->assertFalse(Environment::isStage());
+            $test->assertTrue(Environment::isStage());
+            $test->assertFalse(Environment::isPreview());
         },
+      ];
+    }
+    foreach (['release', 'hotfix', 'feature/main'] as $branch) {
+      yield [
+        fn() => self::envSetMultiple([
+          'PLATFORM_ENVIRONMENT_TYPE' => 'development',
+          'PLATFORM_BRANCH' => $branch,
+        ]),
+        Environment::PREVIEW,
       ];
     }
     yield [

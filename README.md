@@ -172,14 +172,12 @@ The following table lists the signal each hosting platform reads and the values 
 | Pantheon | `PANTHEON_ENVIRONMENT` | `live` | `test` | `dev` | any other name (multidev) |
 | Skpr | `SKPR_ENV` | `prod` | `stg` | `dev` | any other name |
 | Lagoon | `LAGOON_ENVIRONMENT_TYPE` | env-type `production`, or the `ENVIRONMENT_PRODUCTION_BRANCH` branch | `main`/`master`, `release/*`, `hotfix/*` | `develop` branch | env-type `development` on any other branch |
-| Platform.sh | `PLATFORM_ENVIRONMENT_TYPE` | type `production` | type `staging` | type `development` on the `develop` branch | type `development` on any other branch |
+| Platform.sh | `PLATFORM_ENVIRONMENT_TYPE` | type `production` | type `staging`, or type `development` on `main`/`master`, `release/*`, `hotfix/*` | type `development` on the `develop` branch | type `development` on any other branch |
 | Tugboat | `TUGBOAT_PREVIEW_ID` | never | never | never | always |
 
 Every hosting platform except Lagoon is active when its signal is set. Lagoon is active when `LAGOON_KUBERNETES` is set, and reads its type from `LAGOON_ENVIRONMENT_TYPE`. Pantheon ignores a `PANTHEON_ENVIRONMENT` of `ddev` or `lando`, which some local development tools set.
 
-On Lagoon, `main`/`master` resolve to `stage` unless one of them is named by `ENVIRONMENT_PRODUCTION_BRANCH`, in which case it is `production`. The branch names (`main`, `master`, `release/*`, `hotfix/*`, `develop`) are built-in conventions.
-
-Platform.sh narrows only the `develop` branch. Lagoon types an environment only as `production` or `development`, so the detector infers a Lagoon stage tier from the branch. Platform.sh has its own `staging` type, and the detector reads that type directly. On Platform.sh, a `development` environment on `main`, `master`, `release/*` or `hotfix/*` resolves to `preview`. To resolve one of these environments to `stage`, set its Platform.sh environment type to `staging`.
+Lagoon and Platform.sh resolve a `development` environment's branch with the same rules, so a branch resolves to the same type on both. On Lagoon, `main`/`master` resolve to `stage` unless one of them is named by `ENVIRONMENT_PRODUCTION_BRANCH`, in which case it is `production`. The branch names (`main`, `master`, `release/*`, `hotfix/*`, `develop`) are built-in conventions.
 
 The `development` [fallback](#-configuration) applies only to custom platforms that return no type, because every built-in platform returns one. The CI platforms always resolve to `ci`. CircleCI is active when `CIRCLECI` is set, GitHub Actions when `GITHUB_WORKFLOW` is set and GitLab CI when `GITLAB_CI` is set.
 
