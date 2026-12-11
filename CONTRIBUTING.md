@@ -35,6 +35,8 @@ The `main` branch ruleset requires these checks:
 | `Audit` | `Audit` | OpenSSF Scorecard. It's skipped on pull requests |
 | `Security` | `Audit` | CodeQL on the workflows and Semgrep on the PHP code |
 | `CodeQL` | `Audit` | The code scanning result for the CodeQL analysis that the `Security` job uploads |
+| `Semgrep OSS` | `Audit` | The code scanning result for the Semgrep scan that the `Security` job uploads |
+| `codecov/patch`, `codecov/project` | `Test PHP` | The Codecov coverage of the changed lines and of the whole project, from the PHP 8.4 normal job |
 
 The ruleset also blocks the merge when CodeQL reports an error or a security alert of high severity or above.
 
