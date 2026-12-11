@@ -44,11 +44,13 @@ The detector works in any PHP application and ships a turnkey integration for Dr
 
 ### Drupal
 
-Add this line to `settings.php` to detect the environment and apply its Drupal settings:
+Add this line to `settings.php`, after the line that sets `$settings['hash_salt']`, to detect the environment and apply its Drupal settings:
 
 ```php
 require DRUPAL_ROOT . '/../vendor/drevops/environment-detector/environment.drupal.php';
 ```
+
+The detector recognizes Drupal by a non-empty `$settings['hash_salt']` or `$config['system.site']['uuid']`. When the line runs before either is set, it applies nothing.
 
 That line is the whole integration. With it in place, the detector:
 
@@ -58,6 +60,72 @@ That line is the whole integration. With it in place, the detector:
 - applies the active stack's Drupal settings, such as the container service-host allowlist and `LOCALDEV_URL`.
 
 The file loads with `require`, so it runs in the caller's scope. It passes the site's own `$settings` and `$config` to the detector by reference, so the detector writes to the variables Drupal core reads. A library that wrote to the global `$settings` would update a different variable, and Drupal would never see the settings. To extend or override the settings, see [Contexts](#-contexts).
+
+#### Example `settings.php`
+
+The following `settings.php` applies the detected settings, then adds its own settings per environment type:
+
+```php
+<?php
+
+use DrevOps\EnvironmentDetector\Environment;
+
+$settings['config_sync_directory'] = '../config/default';
+$settings['hash_salt'] = getenv('DRUPAL_HASH_SALT');
+
+require DRUPAL_ROOT . '/../vendor/drevops/environment-detector/environment.drupal.php';
+
+if (Environment::isProd()) {
+  $config['system.performance']['css']['preprocess'] = TRUE;
+  $config['system.performance']['js']['preprocess'] = TRUE;
+}
+
+if (Environment::isLocal()) {
+  $config['system.logging']['error_level'] = 'verbose';
+}
+
+if (file_exists($app_root . '/' . $site_path . '/settings.local.php')) {
+  include $app_root . '/' . $site_path . '/settings.local.php';
+}
+```
+
+The `is*()` calls read the type the `require` line detected. Settings after the `require` line override the detected settings.
+
+#### Change the fallback or add detectors
+
+To change the [fallback](#-configuration) or register your own platforms, stacks or contexts, replace the `require` line with the `Environment::init()` call it makes, plus your arguments:
+
+```php
+use DrevOps\EnvironmentDetector\Contexts\Drupal;
+use DrevOps\EnvironmentDetector\Environment;
+use MySite\Environment\CustomHosting;
+
+$settings['hash_salt'] = getenv('DRUPAL_HASH_SALT');
+
+Environment::init(
+  fallback: Environment::STAGE,
+  platforms: [new CustomHosting()],
+  contexts: [new Drupal($settings, $config)],
+);
+```
+
+`CustomHosting` is the example platform from [Platforms](#-platforms). Keep `new Drupal($settings, $config)` in `contexts`, because it binds the site's own arrays. Call `Environment::init()` only once. Only the first `init()` call takes effect, so an `init()` call before the `require` line turns the Drupal integration off.
+
+#### Where custom classes live
+
+The detector loads only the classes you pass to `init()`, so their files can live in any directory `settings.php` can load from. `settings.php` runs before Drupal registers module namespaces, so a class in a custom module's `src/` directory isn't found there. Autoload the classes from your project's root `composer.json`:
+
+```json
+{
+  "autoload": {
+    "psr-4": {
+      "MySite\\Environment\\": "src/Environment/"
+    }
+  }
+}
+```
+
+Run `composer dump-autoload` after you add the entry. To skip Composer, load each class file with `require_once` before the `Environment::init()` call.
 
 ### Any PHP application
 
@@ -139,6 +207,8 @@ Environment::init(
   contexts: [new MyContext()],
 );
 ```
+
+On a Drupal site, make this call in place of the `require` line, as [Change the fallback or add detectors](#change-the-fallback-or-add-detectors) shows.
 
 To apply the context settings at a point you choose, pass `contextualize: FALSE` and call `Environment::contextualize()` later.
 
