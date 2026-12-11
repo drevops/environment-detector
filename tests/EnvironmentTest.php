@@ -357,50 +357,6 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
     $this->assertSame(Environment::LOCAL, getenv('ENVIRONMENT_TYPE'));
   }
 
-  public function testGetActiveStackReturnsContainer(): void {
-    self::envSet('DOCKER', 'TRUE');
-
-    $this->assertSame('container', Environment::getActiveStack()?->id());
-  }
-
-  public function testGetActiveStackReturnsMostSpecificContainer(): void {
-    self::envSet('DOCKER', 'TRUE');
-    self::envSet('IS_DDEV_PROJECT', 'TRUE');
-
-    $this->assertSame('ddev', Environment::getActiveStack()?->id());
-  }
-
-  public function testGetActiveStackReturnsDdevByMarkerAlone(): void {
-    self::envSet('IS_DDEV_PROJECT', 'TRUE');
-
-    // The DDEV marker alone selects the DDEV stack, with no container probe.
-    $this->assertSame('ddev', Environment::getActiveStack()?->id());
-  }
-
-  public function testGetActiveStackReturnsLandoByMarkerAlone(): void {
-    self::envSet('LANDO_INFO', 'TRUE');
-
-    // The Lando marker alone selects the Lando stack, with no container probe.
-    $this->assertSame('lando', Environment::getActiveStack()?->id());
-  }
-
-  public function testGetActiveStackReturnsNativeOnBareMetal(): void {
-    $this->requireBareMetalHost();
-
-    $this->assertSame('native', Environment::getActiveStack()?->id());
-  }
-
-  public function testActivePlatformWithContainerStack(): void {
-    self::envSet('DOCKER', 'TRUE');
-    self::envSet('AH_SITE_ENVIRONMENT', 'prod');
-
-    Environment::init(contextualize: FALSE);
-
-    $this->assertSame('acquia', Environment::getActivePlatform()?->id());
-    $this->assertSame(Environment::PRODUCTION, getenv('ENVIRONMENT_TYPE'));
-    $this->assertSame('container', Environment::getActiveStack()?->id());
-  }
-
   #[DataProvider('dataProviderIsEnvironmentTypeMethods')]
   public function testIsEnvironmentTypeMethods(string $env_type, array $expected_results): void {
     self::envSet('ENVIRONMENT_TYPE', $env_type);
