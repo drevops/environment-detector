@@ -45,10 +45,8 @@ class Container extends AbstractStack implements DrupalContextualizerInterface {
    *   TRUE if running inside a container, FALSE otherwise.
    */
   public function isContainer(): bool {
-    // Containerisation is fixed for the lifetime of the process, so the probe
-    // is computed once per run and the result reused on any later call. A
-    // subclass overriding isContainer() opts out of the cache and is probed on
-    // its own terms.
+    // Containerisation is fixed for the process lifetime, so the probe result
+    // is cached. A subclass overriding isContainer() bypasses the cache.
     return self::$cachedIsContainer ??= $this->detectContainer();
   }
 
@@ -96,14 +94,9 @@ class Container extends AbstractStack implements DrupalContextualizerInterface {
   public function contextualizeDrupal(Drupal $context): void {
     $settings = &$context->settings;
 
-    // Internal service hostnames, reachable container-to-container. The
-    // SERVICE_HOSTS env var contributes extra comma-separated hosts on top of
-    // the built-in allowlist. Every host is escaped before joining the
-    // alternation: the pattern feeds the security-sensitive
-    // trusted_host_patterns, so a host carrying a regex metacharacter must not
-    // be able to widen the match.
     $hosts = static::SERVICE_HOSTS;
 
+    // SERVICE_HOSTS adds comma-separated hosts to the built-in allowlist.
     $extra = getenv('SERVICE_HOSTS');
     if (is_string($extra)) {
       foreach (explode(',', $extra) as $host) {
@@ -115,11 +108,13 @@ class Container extends AbstractStack implements DrupalContextualizerInterface {
       }
     }
 
+    // Escape each host, so a regex metacharacter cannot widen the
+    // security-sensitive trusted_host_patterns match.
     $hosts = array_map(static fn(string $host): string => preg_quote($host, '#'), $hosts);
     $settings['trusted_host_patterns'][] = '^(' . implode('|', array_unique($hosts)) . ')$';
 
-    // The site's local development URL, reduced to its host: a port, path, or
-    // credentials would never match Drupal's host-only trusted-host check.
+    // Reduce LOCALDEV_URL to its host, since Drupal's trusted-host check never
+    // matches a port, path or credentials.
     $url = getenv('LOCALDEV_URL');
     if (is_string($url) && $url !== '') {
       $host = parse_url($url, PHP_URL_HOST);

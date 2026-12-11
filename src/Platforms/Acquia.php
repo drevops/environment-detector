@@ -67,7 +67,6 @@ class Acquia extends AbstractPlatform implements DrupalContextualizerInterface {
       // @codeCoverageIgnoreEnd
     }
 
-    // Prefer the explicit config path, then the Acquia-provided VCS directory.
     $config_path = getenv('DRUPAL_CONFIG_PATH');
     if (is_string($config_path) && $config_path !== '') {
       $settings['config_sync_directory'] = $config_path;
@@ -76,7 +75,6 @@ class Acquia extends AbstractPlatform implements DrupalContextualizerInterface {
       $settings['config_sync_directory'] = $settings['config_vcs_directory'];
     }
 
-    // Temporary files location.
     $settings['file_temp_path'] = '/tmp';
     if (is_string($group) && $group !== '' && getenv('DRUPAL_TMP_PATH_IS_SHARED')) {
       $settings['file_temp_path'] = sprintf('/mnt/gfs/%s.%s/tmp', $group, (string) getenv('AH_SITE_ENVIRONMENT'));

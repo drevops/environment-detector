@@ -10,10 +10,9 @@
  * @endcode
  *
  * A require runs in the caller's scope, so $settings and $config below are the
- * site's own variables. Passing them into the Drupal context by reference lets
- * the detector write the settings Drupal reads back: a context writing the
- * global $settings would update a different variable than the local one core
- * consumes, and the settings would silently never land.
+ * site's own variables. The Drupal context binds them by reference, so the
+ * detector writes to the variables core reads. Writing the global $settings
+ * would update a different variable than the local one core consumes.
  */
 
 declare(strict_types=1);

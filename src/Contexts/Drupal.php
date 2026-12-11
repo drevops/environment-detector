@@ -7,10 +7,9 @@ namespace DrevOps\EnvironmentDetector\Contexts;
 /**
  * Drupal application context.
  *
- * Holds the site's $settings and $config by reference, so settings written
- * during contextualization land in the very arrays the framework reads back
- * rather than in a separate global copy. Callers pass the framework's own
- * variables into the constructor.
+ * Holds the site's $settings and $config by reference, so contextualization
+ * writes to the arrays Drupal reads back, not to a separate global copy. The
+ * constructor takes the site's own variables.
  *
  * @package DrevOps\EnvironmentDetector\Contexts
  */
@@ -62,9 +61,8 @@ class Drupal extends AbstractContext {
   public function contextualize(): void {
     $this->settings['environment'] = getenv('ENVIRONMENT_TYPE');
 
-    // The loopback set is the canonical local-development trusted host and is
-    // reachable across every stack, so it belongs in the always-applied context
-    // rather than any single substrate.
+    // Loopback hosts are reachable on every stack, so the context adds them
+    // instead of a single stack.
     $this->settings['trusted_host_patterns'][] = '^localhost$';
     $this->settings['trusted_host_patterns'][] = '^127\.0\.0\.1$';
   }

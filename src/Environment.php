@@ -369,9 +369,8 @@ class Environment {
     static::$contexts = NULL;
     static::$isInitialized = FALSE;
 
-    // The container probe caches its result for the run; clearing it lets the
-    // next detection re-probe, which a test simulating a different host relies
-    // on.
+    // Container caches its probe result for the run, so clear it to let the
+    // next detection re-probe the host.
     Container::resetCache();
 
     if ($all) {
@@ -394,13 +393,10 @@ class Environment {
       $platform = static::getActivePlatform();
 
       if ($platform instanceof PlatformInterface) {
-        // The platform owns the type; fall back only when it cannot name a
-        // tier.
+        // Use the fallback only when the platform returns no type.
         $type = $platform->type() ?: static::$fallback;
       }
       else {
-        // No platform matched: the run is local, or ci when a generic CI signal
-        // is present.
         $type = getenv('CI') ? self::CI : self::LOCAL;
       }
 
@@ -420,7 +416,6 @@ class Environment {
     if (!static::$platform instanceof PlatformInterface) {
       $active = NULL;
 
-      // Ensure at most one active platform exists.
       foreach (static::collectPlatforms() as $platform) {
         if ($platform->active()) {
           if ($active !== NULL) {
@@ -444,10 +439,8 @@ class Environment {
    */
   public static function getActiveStack(): ?StackInterface {
     if (!static::$stack instanceof StackInterface) {
-      // Registered most-specific first, so the first stack whose own signal
-      // matches wins: a specific container, matched by the marker its tool
-      // sets (DDEV, Lando); then the generic container, matched by probing for
-      // containerisation; then the native host as the last-resort fallback.
+      // Stacks are registered most specific first, so the first active stack
+      // wins and the native host is the last-resort fallback.
       foreach (static::collectStacks() as $stack) {
         if ($stack->active()) {
           static::$stack = $stack;
@@ -523,12 +516,9 @@ class Environment {
     if (!static::$stacks) {
       static::$stacks = [];
 
-      // The generic fallbacks are appended after the specific stacks and any
-      // user additions so a more specific stack is always matched first: the
-      // generic container yields to a specific container (DDEV, Lando, or a
-      // supplied one), and the native host - which always matches - stays the
-      // final fallback. A stack that extends one of these generics is therefore
-      // always tried ahead of it.
+      // Append the generic fallbacks last, so a specific stack always matches
+      // first. Native always matches, so it stays the final fallback. A stack
+      // extending Container or Native is tried ahead of it.
       $instances = array_merge(self::STACKS, $additional, [Container::class, Native::class]);
 
       foreach ($instances as $instance) {
@@ -572,14 +562,14 @@ class Environment {
    */
   protected static function applyActiveContext(): void {
     $context = static::getActiveContext();
-    if ($context instanceof ContextInterface) {
-      // Apply generic context changes.
-      $context->contextualize();
-      // Apply platform-specific context changes.
-      static::getActivePlatform()?->contextualize($context);
-      // Apply stack-specific context changes.
-      static::getActiveStack()?->contextualize($context);
+
+    if (!$context instanceof ContextInterface) {
+      return;
     }
+
+    $context->contextualize();
+    static::getActivePlatform()?->contextualize($context);
+    static::getActiveStack()?->contextualize($context);
   }
 
   /**
@@ -592,7 +582,6 @@ class Environment {
     if (!static::$context instanceof ContextInterface) {
       $active = NULL;
 
-      // Ensure at most one active context exists.
       foreach (static::collectContexts() as $context) {
         if ($context->active()) {
           if ($active !== NULL) {
@@ -621,10 +610,9 @@ class Environment {
     if (!static::$contexts) {
       static::$contexts = [];
 
-      // Resolve each additional context to an instance up front so its ID is
-      // known before the built-ins are registered. An additional context -
-      // passed as an instance or a class-string - overrides a built-in of the
-      // same ID instead of colliding with it; the explicit one wins.
+      // Resolve the additional contexts first, so their IDs are known before
+      // the built-ins register. An additional context overrides a built-in
+      // with the same ID.
       $additional_instances = [];
       $override_ids = [];
       foreach ($additional as $instance) {
@@ -638,7 +626,6 @@ class Environment {
         $override_ids[$instance->id()] = TRUE;
       }
 
-      // Register the built-ins, skipping any an additional context overrides.
       foreach (self::CONTEXTS as $class) {
         $instance = new $class();
 
@@ -647,8 +634,7 @@ class Environment {
         }
       }
 
-      // Two additional contexts sharing an ID remain a misconfiguration and
-      // throw here.
+      // addContext() throws when 2 additional contexts share an ID.
       foreach ($additional_instances as $additional_instance) {
         static::addContext($additional_instance);
       }
