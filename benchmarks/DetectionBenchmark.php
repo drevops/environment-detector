@@ -25,6 +25,7 @@ class DetectionBenchmark extends AbstractBenchmark {
    */
   public function setUpLocal(): void {
     $this->neutralizeEnvironment();
+    $this->requireStack('native');
   }
 
   /**
@@ -33,6 +34,7 @@ class DetectionBenchmark extends AbstractBenchmark {
   public function setUpContainer(): void {
     $this->neutralizeEnvironment();
     putenv('DOCKER=TRUE');
+    $this->requireStack('container');
   }
 
   /**
@@ -40,19 +42,29 @@ class DetectionBenchmark extends AbstractBenchmark {
    */
   public function setUpLagoon(): void {
     $this->neutralizeEnvironment();
-    putenv('LAGOON_KUBERNETES=remote');
-    putenv('LAGOON_ENVIRONMENT_TYPE=production');
-    putenv('LAGOON_PROJECT=example');
-    putenv('LAGOON_GIT_SAFE_BRANCH=main');
-    putenv('LAGOON_ROUTES=https://example.com,https://www.example.com');
+    $this->putLagoonEnv();
+    $this->requireStack('native');
   }
 
   /**
    * Active Lagoon platform inside a container.
    */
   public function setUpLagoonContainer(): void {
-    $this->setUpLagoon();
+    $this->neutralizeEnvironment();
+    $this->putLagoonEnv();
     putenv('DOCKER=TRUE');
+    $this->requireStack('container');
+  }
+
+  /**
+   * Set the env vars of a Lagoon production environment.
+   */
+  protected function putLagoonEnv(): void {
+    putenv('LAGOON_KUBERNETES=remote');
+    putenv('LAGOON_ENVIRONMENT_TYPE=production');
+    putenv('LAGOON_PROJECT=example');
+    putenv('LAGOON_GIT_SAFE_BRANCH=main');
+    putenv('LAGOON_ROUTES=https://example.com,https://www.example.com');
   }
 
   /**
