@@ -2,7 +2,7 @@
 
 Thank you for considering a contribution to this project. Follow this guide to install the dependencies and run the same linters, tests and benchmarks that CI runs on your pull request. Run every command from the repository root. To release a version, follow [`RELEASING.md`](RELEASING.md).
 
-## Run the checks
+## 🧪 Run the checks
 
 Install the dependencies, then run the linters and the tests:
 
@@ -16,7 +16,7 @@ To fix the PHP_CodeSniffer and Rector issues that the linters report, run `compo
 
 To compare the detection performance against the committed baseline, run `composer benchmark`. [`benchmarks/README.md`](benchmarks/README.md) explains the benchmarks and how to refresh the baseline.
 
-## Submit a change
+## 📬 Submit a change
 
 Follow these rules for every pull request:
 
@@ -42,7 +42,7 @@ The ruleset also blocks the merge when CodeQL reports an error or a security ale
 
 To report a security issue, follow [`SECURITY.md`](SECURITY.md) instead of opening a pull request.
 
-## Maintain the project
+## 🧰 Maintain the project
 
 Only the project's maintainers need the steps in this section.
 

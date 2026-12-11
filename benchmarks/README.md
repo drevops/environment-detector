@@ -1,16 +1,16 @@
 # Performance benchmarks
 
-PHPBench suite measuring the environment detector's real hot paths. Run `composer benchmark` to compare against the committed baseline locally; the committed baseline itself is regenerated on CI (see Gate and baseline).
+This PHPBench suite measures the environment detector's real hot paths. Run `composer benchmark` to compare against the committed baseline locally. A manually dispatched CI run regenerates the committed baseline, as [Comparison and baseline](#-comparison-and-baseline) explains.
 
-## What is measured
+## 📏 What is measured
 
-- **`DetectionBenchmark`** - the once-per-request cold path. Each subject resets the detector every revolution, so a full discovery, type resolution and settings application is measured rather than the early return a warm `init()` takes. Subjects: local (no platform, no context), an active Drupal context on the native and container stacks, an active platform resolving its type, and the full platform + stack + context path.
-- **`InitBenchmark`** - repeated `isProd()` checks once the environment is warm (the detector is reset once per iteration, so the measured cost is the repeated checks after detection has settled).
+- **`DetectionBenchmark`** - the once-per-request cold path. Each subject resets the detector every revolution, so the measurement covers a full discovery, type resolution and settings application. A warm `init()` returns early and would skip all 3. Subjects: local (no platform, no context), an active Drupal context on the native and container stacks, an active platform resolving its type, and the full platform + stack + context path.
+- **`InitBenchmark`** - repeated `isProd()` checks on a warm environment. The detector resets once per iteration, so the measured cost is the repeated checks after detection settles.
 - **`DiscoveryBenchmark`** - how registering extra platforms/stacks/contexts (0, 1, 2, 5, 10) scales the cold detection cost.
 
-## Verdict
+## ✅ Verdict
 
-Performance is acceptable. Detection is microsecond-scale with no algorithmic hotspot: loading is constant-based (no filesystem scanning) and the active platform, stack and context are each resolved once and cached. Most full cold detections are single-digit to low-double-digit microseconds and a warm type check is a fraction of a microsecond; the native-host Drupal path is the one notable outlier (see Optimization notes).
+Performance is acceptable. Detection runs in microseconds with no algorithmic hotspot. Loading is constant-based (no filesystem scanning), and the detector resolves the active platform, stack and context once each and caches them. Most full cold detections take single-digit to low-double-digit microseconds, and a warm type check takes a fraction of a microsecond. The native-host Drupal path is the one notable outlier, as [Optimization notes](#-optimization-notes) explains.
 
 Reference points from the CI runner (Linux, PHP 8.3) - the same environment the baseline is generated on. Absolute times are environment-specific; use them to spot large shifts:
 
@@ -25,9 +25,9 @@ Reference points from the CI runner (Linux, PHP 8.3) - the same environment the 
 
 Peak memory is ~2 MB across all subjects.
 
-## Cost in context
+## 💡 Cost in context
 
-Every figure here is microseconds (μs), and detection runs once per request during settings load. A microsecond is a thousandth of a millisecond, so the scale is easy to misread: a Drupal page aiming for a ~200 ms response has a budget of 200,000 μs, and a full cold detection of a few tens of microseconds is on the order of 0.01% of it. Optimising detection further moves a number a real request never feels.
+Every figure here is in microseconds (μs), and detection runs once per request during settings load. A microsecond is a thousandth of a millisecond, so the scale is easy to misread. A Drupal page aiming for a ~200 ms response has a budget of 200,000 μs. A full cold detection of a few tens of microseconds is on the order of 0.01% of it, so a real request can't feel further optimization.
 
 For scale, within a single request:
 
@@ -39,22 +39,24 @@ For scale, within a single request:
 | **Full cold environment detection** | **~0.01-0.03 ms (tens of μs)** |
 | One `getenv()` | ~0.001 ms (~1 μs) |
 
-What keeps this true in production is opcode caching. PHP compiles each source file to bytecode on first use; OPcache stores that bytecode in shared memory and serves it on every later request, so the per-request cost of loading the detector's classes (the autoloader walking files, parsing them, and compiling them) is paid once at deploy time rather than on every request. Preloading goes further and resolves classes from shared memory before the first request runs. The effect is that the object-oriented structure (the platform, stack and context classes, their interfaces and the trait) is close to free once warm: what remains at runtime is the small, irreducible work of inspecting the environment to identify the active platform, stack, and context.
+Opcode caching keeps these numbers low in production. PHP compiles each source file to bytecode on first use. OPcache stores that bytecode in shared memory and serves it on every later request. The autoloader's work of finding, parsing and compiling the detector's classes happens once at deploy time and is reused on every request. Preloading goes further and loads classes into shared memory before the first request runs.
 
-This is why the detector stays a set of small classes rather than one flattened procedural file. Collapsing it would remove only the structural overhead OPcache has already amortised, a few microseconds in production, while keeping every probe the flat version would still have to run, and it would trade away the testability and extensibility the ring model provides. The benchmark exists to catch a regression that makes detection cost orders of magnitude more, not to shave microseconds a page never notices.
+So the object-oriented structure costs close to nothing in a warm process: the platform, stack and context classes, their interfaces and the trait. What remains at runtime is the small, irreducible work of inspecting the environment to identify the active platform, stack and context.
 
-## Optimization notes
+This is why the detector stays a set of small classes. Collapsing it into 1 procedural file would remove only the structural overhead OPcache already amortizes, a few microseconds in production. The flat version would still run every probe, and it would lose the testability and extensibility of the ring model. The benchmark exists to catch a regression that makes detection orders of magnitude slower.
 
-What the suite surfaced, and where it landed:
+## 🔬 Optimization notes
 
-1. **Container probing ran per stack.** The detection loop tested every container-family stack, so a native-host detection re-ran the same container probe up to three times. Two changes remove that: DDEV and Lando are now identified by their own tooling's marker, so they never probe; and `Container::isContainer()` memoises its result for the run (cleared on `Environment::reset()`), so the one remaining generic-container probe is computed once. `benchDetectDrupalNative` sits ~19% below the old per-stack probing locally, and more on Linux, where the containerisation check is costlier. The single generic probe that remains is inherent to detecting an unlabelled container.
-2. **Duplicated dispatch.** `AbstractPlatform::contextualize()` and `AbstractStack::contextualize()` were byte-identical; they now share the `DispatchesContextualizationTrait` trait, which dispatches the built-in Drupal context through its typed interface and falls back to reflection only for custom contexts.
-3. **`is()` reads the env var, by design.** `Environment::is()` calls `getenv('ENVIRONMENT_TYPE')` each time. This is deliberate: the env var is the single source of truth for the type - both the override input and the published output. Caching it in a static would create a second store that can silently diverge, so the per-call `getenv()` stays.
+The suite surfaced 3 findings:
 
-## Comparison and baseline
+1. **Container probing ran per stack.** The detection loop tested every container-family stack, so a native-host detection re-ran the same container probe up to 3 times. 2 changes remove that. DDEV and Lando match on their own tooling's marker, so they never probe. `Container::isContainer()` memoizes its result for the run and `Environment::reset()` clears it, so the 1 remaining generic-container probe runs once. `benchDetectDrupalNative` sits ~19% below the old per-stack probing locally, and more on Linux, where the containerization check is costlier. The single generic probe that remains is inherent to detecting an unlabeled container.
+2. **Duplicated dispatch.** `AbstractPlatform::contextualize()` and `AbstractStack::contextualize()` were byte-identical. They now share the `DispatchesContextualizationTrait` trait. The trait dispatches the built-in Drupal context through its typed interface and falls back to reflection only for custom contexts.
+3. **`is()` reads the env var, by design.** `Environment::is()` calls `getenv('ENVIRONMENT_TYPE')` each time. The env var is the single source of truth for the type: both the override input and the published output. Caching it in a static would create a second store that can silently diverge, so the per-call `getenv()` stays.
 
-The benchmark runs on every pull request and every push to `main`, posting its comparison against the committed baseline as a PR comment and as the running trend on the "Performance benchmarks" issue. It is a **tracking signal, not a pass/fail gate** - it never fails CI.
+## 📊 Comparison and baseline
 
-A hard gate is deliberately not used: each CI run lands on a different shared GitHub runner, and runner speed varies ~15-25% between jobs, so a fresh run compared against a committed baseline shifts that much run-to-run regardless of the code. Generating the baseline on CI does not fix this - the candidate run is still a different runner. The only way to a reliable hard gate is to measure the baseline and the candidate in the same job on the same runner so the runner offset cancels; that is a possible future enhancement.
+The benchmark runs on every pull request and every push to `main`. It posts its comparison against the committed baseline as a PR comment and as the running trend on the "Performance benchmarks" issue. It's a **tracking signal** and never fails CI.
 
-The committed baseline in `.phpbench/storage/` is the comparison reference, generated on a CI runner. Refresh it by running the "Benchmark PHP" workflow manually (Run workflow / `workflow_dispatch`) on the target branch: the job regenerates the baseline on the runner, removes the previous one, and commits the single replacement back. Because a pull request runs the workflow file from its own branch, dispatching it on a feature branch refreshes that branch's baseline directly - no merge to the default branch is needed first. The fastest sub-microsecond subjects carry the most variance; treat their deltas as noise.
+Each CI run lands on a different shared GitHub runner, and runner speed varies ~15-25% between jobs. A fresh run compared against a committed baseline shifts that much from run to run, whatever the code does, so a hard gate would fail at random. Generating the baseline on CI doesn't fix this, because the candidate run still lands on a different runner. A reliable hard gate needs the baseline and the candidate measured in the same job on the same runner, so the runner offset cancels out. That's a possible future enhancement.
+
+The committed baseline in `.phpbench/storage/` is the comparison reference, generated on a CI runner. To refresh it, run the "Benchmark PHP" workflow manually (Run workflow / `workflow_dispatch`) on the target branch. The job regenerates the baseline on the runner, removes the previous one and commits the single replacement back. A pull request runs the workflow file from its own branch, so dispatching it on a feature branch refreshes that branch's baseline directly. The fastest sub-microsecond subjects carry the most variance, so treat their deltas as noise.
