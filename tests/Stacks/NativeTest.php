@@ -20,7 +20,7 @@ final class NativeTest extends StackTestCase {
 
   public static function dataProviderActive(): \Iterator|array {
     // A container stack wins over the native fallback.
-    yield [fn(): null => self::envSet('DOCKER', 'TRUE'), FALSE];
+    yield [fn() => self::envSet('DOCKER', 'TRUE'), FALSE];
   }
 
 }

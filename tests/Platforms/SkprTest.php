@@ -38,19 +38,19 @@ final class SkprTest extends PlatformTestCase {
       NULL,
     ];
     yield 'dev env' => [
-      fn(): null => self::envSet('SKPR_ENV', 'dev'),
+      fn() => self::envSet('SKPR_ENV', 'dev'),
       Environment::DEVELOPMENT,
     ];
     yield 'stg env' => [
-      fn(): null => self::envSet('SKPR_ENV', 'stg'),
+      fn() => self::envSet('SKPR_ENV', 'stg'),
       Environment::STAGE,
     ];
     yield 'prod env' => [
-      fn(): null => self::envSet('SKPR_ENV', 'prod'),
+      fn() => self::envSet('SKPR_ENV', 'prod'),
       Environment::PRODUCTION,
     ];
     yield 'unrecognized env' => [
-      fn(): null => self::envSet('SKPR_ENV', 'custom'),
+      fn() => self::envSet('SKPR_ENV', 'custom'),
       Environment::PREVIEW,
     ];
   }

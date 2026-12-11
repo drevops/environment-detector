@@ -114,7 +114,7 @@ final class AcquiaTest extends PlatformTestCase {
     ];
     // Explicit config sync path.
     yield 'explicit config path' => [
-      fn(): null => self::envSet('DRUPAL_CONFIG_PATH', '/app/config/sync'),
+      fn() => self::envSet('DRUPAL_CONFIG_PATH', '/app/config/sync'),
       [],
       [
         'auto_create_htaccess' => TRUE,
@@ -137,7 +137,7 @@ final class AcquiaTest extends PlatformTestCase {
     ];
     // Explicit temp path override.
     yield 'explicit temp path' => [
-      fn(): null => self::envSet('DRUPAL_TMP_PATH', '/custom/tmp'),
+      fn() => self::envSet('DRUPAL_TMP_PATH', '/custom/tmp'),
       [],
       [
         'auto_create_htaccess' => TRUE,
