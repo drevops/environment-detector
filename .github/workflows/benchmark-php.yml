@@ -10,9 +10,7 @@ on:
       - 'feature/**'
   workflow_dispatch:
 
-# Read-only by default; each job widens only the scope it needs.
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   # Report-only: runs the benchmark and posts its comparison, but never fails
@@ -23,15 +21,16 @@ jobs:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
 
-    # Write access only to the PR comment and the trend issue; no repo writes.
     permissions:
       contents: read
-      pull-requests: write
-      issues: write
+      pull-requests: write # Post the performance comparison as a PR comment.
+      issues: write # Post the trend to the performance benchmarks issue.
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Cache Composer dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -47,7 +46,7 @@ jobs:
           tools: none
 
       - name: Install dependencies
-        run: composer install
+        run: composer install --no-scripts
 
       # continue-on-error keeps a perf delta from failing the build, while the
       # step status still reflects a genuine benchmark error (no exit code is
@@ -143,7 +142,7 @@ jobs:
           tools: none
 
       - name: Install dependencies
-        run: composer install
+        run: composer install --no-scripts
 
       - name: Regenerate baseline on CI
         run: |

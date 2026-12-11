@@ -14,6 +14,10 @@
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/drevops/environment-detector)
 ![LICENSE](https://img.shields.io/github/license/drevops/environment-detector)
 ![Renovate](https://img.shields.io/badge/renovate-enabled-green?logo=renovatebot)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/drevops/environment-detector/badge)](https://scorecard.dev/viewer/?uri=github.com/drevops/environment-detector)
+<!-- To show the OpenSSF Best Practices badge, register the project at https://www.bestpractices.dev, replace PROJECT_ID with its ID and move the badge out of this comment.
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/PROJECT_ID/badge)](https://www.bestpractices.dev/projects/PROJECT_ID)
+-->
 
 [![Vortex Ecosystem](https://img.shields.io/badge/%F0%9F%8C%80-Vortex%20Ecosystem-2C5A68?style=for-the-badge&labelColor=65ACBC)](https://github.com/drevops/vortex)
 </div>
@@ -322,13 +326,13 @@ Beyond the platform and stack detection signals the hosting or CI provider sets 
 
 The `DRUPAL_*` variables take effect only when the [Drupal](#contexts) context is active.
 
-## Maintenance
+## Contribute
 
-```bash
-composer install
-composer lint
-composer test
-```
+[`CONTRIBUTING.md`](CONTRIBUTING.md) lists the commands that install the dependencies and run the linters, tests and benchmarks. [`RELEASING.md`](RELEASING.md) lists the steps to release a version.
+
+## Security
+
+To report a vulnerability privately, follow [`SECURITY.md`](SECURITY.md). It also lists the versions that get security fixes.
 
 ---
 
