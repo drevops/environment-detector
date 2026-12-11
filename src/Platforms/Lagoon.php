@@ -38,8 +38,9 @@ class Lagoon extends AbstractPlatform implements DrupalContextualizerInterface {
     }
 
     // Anything Lagoon does not type as 'production' or 'development' is not one
-    // of the persistent tiers, so it is an ephemeral preview. A 'development'
-    // environment is narrowed to a tier by its deployed branch below.
+    // of the persistent tiers, so it is an ephemeral preview. Lagoon has no
+    // stage type, so a 'development' environment is narrowed to a tier by its
+    // deployed branch below.
     if ($env_type !== 'development') {
       return Environment::PREVIEW;
     }

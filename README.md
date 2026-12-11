@@ -179,6 +179,8 @@ Every hosting platform except Lagoon is active when its signal is set. Lagoon is
 
 On Lagoon, `main`/`master` resolve to `stage` unless one of them is named by `ENVIRONMENT_PRODUCTION_BRANCH`, in which case it is `production`. The branch names (`main`, `master`, `release/*`, `hotfix/*`, `develop`) are built-in conventions.
 
+Platform.sh narrows only the `develop` branch. Lagoon types an environment only as `production` or `development`, so the detector infers a Lagoon stage tier from the branch. Platform.sh has its own `staging` type, and the detector reads that type directly. On Platform.sh, a `development` environment on `main`, `master`, `release/*` or `hotfix/*` resolves to `preview`. To resolve one of these environments to `stage`, set its Platform.sh environment type to `staging`.
+
 The `development` [fallback](#-configuration) applies only to custom platforms that return no type, because every built-in platform returns one. The CI platforms always resolve to `ci`. CircleCI is active when `CIRCLECI` is set, GitHub Actions when `GITHUB_WORKFLOW` is set and GitLab CI when `GITLAB_CI` is set.
 
 Read the active platform:

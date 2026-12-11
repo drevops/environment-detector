@@ -40,12 +40,14 @@ class PlatformSh extends AbstractPlatform {
     }
 
     // Beyond production and staging, an environment not typed 'development' is
-    // not one of the persistent tiers, so it is an ephemeral preview. Only the
-    // development branch is the development tier.
+    // not one of the persistent tiers, so it is an ephemeral preview.
     if ($env_type !== 'development') {
       return Environment::PREVIEW;
     }
 
+    // Platform.sh types a stage environment as 'staging' itself, so a
+    // 'development' environment is never narrowed to stage by its branch.
+    // Only the development branch is the development tier.
     if (getenv('PLATFORM_BRANCH') === static::DEVELOPMENT_BRANCH) {
       return Environment::DEVELOPMENT;
     }
