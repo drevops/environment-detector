@@ -27,11 +27,11 @@
         "drupal/coder": "^9.0.1",
         "ergebnis/composer-normalize": "^2.59.0",
         "opis/closure": "^4.5.0",
-        "phpbench/phpbench": "^1.4",
-        "phpstan/phpstan": "^2.3.7",
-        "phpunit/phpunit": "^12.5.45",
+        "phpbench/phpbench": "^1.7.1",
+        "phpstan/phpstan": "^2.4.0",
+        "phpunit/phpunit": "^12.5.47",
         "rector/rector": "^2.9.2",
-        "skpr/config": "^3.0"
+        "skpr/config": "^3.0.2"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
