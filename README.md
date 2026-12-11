@@ -27,7 +27,7 @@ Environment Detector answers 1 question with no configuration: **what kind of en
 ## ✨ Features
 
 - No configuration: the first call detects and caches the type.
-- Recognizes hosting platforms (Acquia, Lagoon, Pantheon, Platform.sh, Skpr, Tugboat) and CI platforms (GitHub Actions, GitLab CI, CircleCI).
+- Recognizes hosting platforms (Acquia, Lagoon, Pantheon, Skpr, Tugboat, Upsun) and CI platforms (GitHub Actions, GitLab CI, CircleCI).
 - Recognizes the stack it runs on (native host, Container, DDEV, Lando).
 - Turnkey Drupal integration: 1 line in `settings.php` detects the environment and applies its Drupal settings.
 - Extensible with custom platforms, stacks and contexts, plus a safe fallback type.
@@ -56,7 +56,7 @@ That line is the whole integration. With it in place, the detector:
 
 - resolves the environment type and writes it to `$settings['environment']`;
 - adds the universal loopback trusted hosts (`^localhost$`, `^127\.0\.0\.1$`);
-- applies the active platform's Drupal settings, such as the Lagoon reverse proxy and routes or the Acquia config and temp paths;
+- applies the active platform's Drupal settings, such as the Lagoon reverse proxy and routes, the Upsun route hosts as trusted hosts or the Acquia config and temp paths;
 - applies the active stack's Drupal settings, such as the container service-host allowlist and `LOCALDEV_URL`.
 
 The file loads with `require`, so it runs in the caller's scope. It passes the site's own `$settings` and `$config` to the detector by reference, so the detector writes to the variables Drupal core reads. A library that wrote to the global `$settings` would update a different variable, and Drupal would never see the settings. To extend or override the settings, see [Contexts](#-contexts).
@@ -224,15 +224,15 @@ The following platforms are built in:
 - [GitLab CI](src/Platforms/GitLabCi.php)
 - [Lagoon](src/Platforms/Lagoon.php)
 - [Pantheon](src/Platforms/Pantheon.php)
-- [Platform.sh](src/Platforms/PlatformSh.php)
 - [Skpr](src/Platforms/Skpr.php)
 - [Tugboat](src/Platforms/Tugboat.php)
+- [Upsun](src/Platforms/Upsun.php), which covers Upsun Flex and Upsun Fixed (Platform.sh)
 
 ### How platforms map to types
 
 Each hosting platform maps its own signal to a type. `preview` is the catch-all: a platform types any environment it can't place in a persistent tier as `preview`.
 
-The name-based platforms, Acquia, Pantheon and Skpr, read an environment **name**. A recognized name maps to a persistent tier, and any other name is a `preview`. The branch-based platforms, Lagoon and Platform.sh, read the environment's type first. For a `development` environment, they resolve the tier from the deployed Git branch, which Lagoon reads from `LAGOON_GIT_BRANCH` and Platform.sh from `PLATFORM_BRANCH`.
+The name-based platforms, Acquia, Pantheon and Skpr, read an environment **name**. A recognized name maps to a persistent tier, and any other name is a `preview`. The branch-based platforms, Lagoon and Upsun, read the environment's type first. For a `development` environment, they resolve the tier from the deployed Git branch, which Lagoon reads from `LAGOON_GIT_BRANCH` and Upsun from `PLATFORM_BRANCH`.
 
 The following table lists the signal each hosting platform reads and the values that map to each type:
 
@@ -242,12 +242,12 @@ The following table lists the signal each hosting platform reads and the values 
 | Pantheon | `PANTHEON_ENVIRONMENT` | `live` | `test` | `dev` | any other name (multidev) |
 | Skpr | `SKPR_ENV` | `prod` | `stg` | `dev` | any other name |
 | Lagoon | `LAGOON_ENVIRONMENT_TYPE` | env-type `production`, or the `ENVIRONMENT_PRODUCTION_BRANCH` branch | `main`/`master`, `release/*`, `hotfix/*` | `develop` branch | env-type `development` on any other branch |
-| Platform.sh | `PLATFORM_ENVIRONMENT_TYPE` | type `production` | type `staging`, or type `development` on `main`/`master`, `release/*`, `hotfix/*` | type `development` on the `develop` branch | type `development` on any other branch |
+| Upsun | `PLATFORM_ENVIRONMENT_TYPE` | type `production` | type `staging`, or type `development` on `main`/`master`, `release/*`, `hotfix/*` | type `development` on the `develop` branch | type `development` on any other branch |
 | Tugboat | `TUGBOAT_PREVIEW_ID` | never | never | never | always |
 
 Every hosting platform except Lagoon is active when its signal is set. Lagoon is active when `LAGOON_KUBERNETES` is set, and reads its type from `LAGOON_ENVIRONMENT_TYPE`. Pantheon ignores a `PANTHEON_ENVIRONMENT` of `ddev` or `lando`, which some local development tools set.
 
-Lagoon and Platform.sh resolve a `development` environment's branch with the same rules, so a branch resolves to the same type on both. On Lagoon, `main`/`master` resolve to `stage` unless one of them is named by `ENVIRONMENT_PRODUCTION_BRANCH`, in which case it is `production`. The branch names (`main`, `master`, `release/*`, `hotfix/*`, `develop`) are built-in conventions.
+Lagoon and Upsun resolve a `development` environment's branch with the same rules, so a branch resolves to the same type on both. On Lagoon, `main`/`master` resolve to `stage` unless one of them is named by `ENVIRONMENT_PRODUCTION_BRANCH`, in which case it is `production`. The branch names (`main`, `master`, `release/*`, `hotfix/*`, `develop`) are built-in conventions.
 
 The `development` [fallback](#-configuration) applies only to custom platforms that return no type, because every built-in platform returns one. The CI platforms always resolve to `ci`. CircleCI is active when `CIRCLECI` is set, GitHub Actions when `GITHUB_WORKFLOW` is set and GitLab CI when `GITLAB_CI` is set.
 
@@ -416,7 +416,7 @@ The `DRUPAL_*` variables take effect only when the [Drupal](#-contexts) context 
 
 The detector trusts the PHP process environment. It reads environment variables and a few fixed files, such as `/.dockerenv` and `/proc/1/cgroup`, to detect the platform and the stack. Anyone who can set environment variables for the process controls the detected type and the settings the detector writes. A pre-set `ENVIRONMENT_TYPE` replaces detection.
 
-The detector writes the type to the `ENVIRONMENT_TYPE` environment variable. When the Drupal context is active, it also writes Drupal settings, such as `trusted_host_patterns`, file paths and reverse proxy settings. Variables such as `LAGOON_ROUTES`, `SERVICE_HOSTS` and `LOCALDEV_URL` become `trusted_host_patterns` entries. On Skpr, a request with an `X-Forwarded-For` header turns on Drupal's reverse proxy settings, limited to Skpr's IP ranges.
+The detector writes the type to the `ENVIRONMENT_TYPE` environment variable. When the Drupal context is active, it also writes Drupal settings, such as `trusted_host_patterns`, file paths and reverse proxy settings. Variables such as `LAGOON_ROUTES`, `PLATFORM_ROUTES`, `SERVICE_HOSTS` and `LOCALDEV_URL` become `trusted_host_patterns` entries. On Skpr, a request with an `X-Forwarded-For` header turns on Drupal's reverse proxy settings, limited to Skpr's IP ranges.
 
 Treat `AH_SITE_GROUP` and `DRUPAL_ACQUIA_SETTINGS_FILE` as code: on Acquia, the detector runs `require` on the settings file they name.
 

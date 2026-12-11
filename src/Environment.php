@@ -13,9 +13,9 @@ use DrevOps\EnvironmentDetector\Platforms\GitLabCi;
 use DrevOps\EnvironmentDetector\Platforms\Lagoon;
 use DrevOps\EnvironmentDetector\Platforms\Pantheon;
 use DrevOps\EnvironmentDetector\Platforms\PlatformInterface;
-use DrevOps\EnvironmentDetector\Platforms\PlatformSh;
 use DrevOps\EnvironmentDetector\Platforms\Skpr;
 use DrevOps\EnvironmentDetector\Platforms\Tugboat;
+use DrevOps\EnvironmentDetector\Platforms\Upsun;
 use DrevOps\EnvironmentDetector\Stacks\Container;
 use DrevOps\EnvironmentDetector\Stacks\Ddev;
 use DrevOps\EnvironmentDetector\Stacks\Lando;
@@ -164,9 +164,9 @@ class Environment {
     GitLabCi::class,
     Lagoon::class,
     Pantheon::class,
-    PlatformSh::class,
     Skpr::class,
     Tugboat::class,
+    Upsun::class,
   ];
 
   /**
