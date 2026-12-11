@@ -42,10 +42,10 @@ class DiscoveryBenchmark extends AbstractBenchmark {
 
     $platforms = [];
     for ($i = 0; $i < intval($params['count']); $i++) {
-      $platforms[] = new class('test_platform_' . $i) implements PlatformInterface {
+      $platforms[] = new readonly class('test_platform_' . $i) implements PlatformInterface {
 
         public function __construct(
-          private readonly string $id,
+          private string $id,
         ) {
         }
 
@@ -96,10 +96,10 @@ class DiscoveryBenchmark extends AbstractBenchmark {
 
     $stacks = [];
     for ($i = 0; $i < intval($params['count']); $i++) {
-      $stacks[] = new class('test_stack_' . $i) implements StackInterface {
+      $stacks[] = new readonly class('test_stack_' . $i) implements StackInterface {
 
         public function __construct(
-          private readonly string $id,
+          private string $id,
         ) {
         }
 
@@ -146,10 +146,10 @@ class DiscoveryBenchmark extends AbstractBenchmark {
 
     $contexts = [];
     for ($i = 0; $i < intval($params['count']); $i++) {
-      $contexts[] = new class('test_context_' . $i) implements ContextInterface {
+      $contexts[] = new readonly class('test_context_' . $i) implements ContextInterface {
 
         public function __construct(
-          private readonly string $id,
+          private string $id,
         ) {
         }
 

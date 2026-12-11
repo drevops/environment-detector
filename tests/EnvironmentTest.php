@@ -387,69 +387,69 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
   public static function dataProviderIsEnvironmentTypeMethods(): \Iterator {
     yield 'local environment' => [
       Environment::LOCAL,
-        [
-          'isLocal' => TRUE,
-          'isCi' => FALSE,
-          'isDev' => FALSE,
-          'isPreview' => FALSE,
-          'isStage' => FALSE,
-          'isProd' => FALSE,
-        ],
+      [
+        'isLocal' => TRUE,
+        'isCi' => FALSE,
+        'isDev' => FALSE,
+        'isPreview' => FALSE,
+        'isStage' => FALSE,
+        'isProd' => FALSE,
+      ],
     ];
     yield 'ci environment' => [
       Environment::CI,
-        [
-          'isLocal' => FALSE,
-          'isCi' => TRUE,
-          'isDev' => FALSE,
-          'isPreview' => FALSE,
-          'isStage' => FALSE,
-          'isProd' => FALSE,
-        ],
+      [
+        'isLocal' => FALSE,
+        'isCi' => TRUE,
+        'isDev' => FALSE,
+        'isPreview' => FALSE,
+        'isStage' => FALSE,
+        'isProd' => FALSE,
+      ],
     ];
     yield 'development environment' => [
       Environment::DEVELOPMENT,
-        [
-          'isLocal' => FALSE,
-          'isCi' => FALSE,
-          'isDev' => TRUE,
-          'isPreview' => FALSE,
-          'isStage' => FALSE,
-          'isProd' => FALSE,
-        ],
+      [
+        'isLocal' => FALSE,
+        'isCi' => FALSE,
+        'isDev' => TRUE,
+        'isPreview' => FALSE,
+        'isStage' => FALSE,
+        'isProd' => FALSE,
+      ],
     ];
     yield 'preview environment' => [
       Environment::PREVIEW,
-        [
-          'isLocal' => FALSE,
-          'isCi' => FALSE,
-          'isDev' => FALSE,
-          'isPreview' => TRUE,
-          'isStage' => FALSE,
-          'isProd' => FALSE,
-        ],
+      [
+        'isLocal' => FALSE,
+        'isCi' => FALSE,
+        'isDev' => FALSE,
+        'isPreview' => TRUE,
+        'isStage' => FALSE,
+        'isProd' => FALSE,
+      ],
     ];
     yield 'stage environment' => [
       Environment::STAGE,
-        [
-          'isLocal' => FALSE,
-          'isCi' => FALSE,
-          'isDev' => FALSE,
-          'isPreview' => FALSE,
-          'isStage' => TRUE,
-          'isProd' => FALSE,
-        ],
+      [
+        'isLocal' => FALSE,
+        'isCi' => FALSE,
+        'isDev' => FALSE,
+        'isPreview' => FALSE,
+        'isStage' => TRUE,
+        'isProd' => FALSE,
+      ],
     ];
     yield 'production environment' => [
       Environment::PRODUCTION,
-        [
-          'isLocal' => FALSE,
-          'isCi' => FALSE,
-          'isDev' => FALSE,
-          'isPreview' => FALSE,
-          'isStage' => FALSE,
-          'isProd' => TRUE,
-        ],
+      [
+        'isLocal' => FALSE,
+        'isCi' => FALSE,
+        'isDev' => FALSE,
+        'isPreview' => FALSE,
+        'isStage' => FALSE,
+        'isProd' => TRUE,
+      ],
     ];
   }
 
