@@ -20,8 +20,9 @@ abstract class AbstractBenchmark {
    * GitHub Actions. Left set, they activate a second platform and make
    * detection non-deterministic, or collide with the benchmark scenario.
    *
-   * Each scenario starts from this cleared baseline, so a run measures the
-   * same thing on every host.
+   * Clearing these does not mask the container filesystem probes
+   * (/.dockerenv, /proc/1/cgroup), so a scenario that depends on the stack
+   * checks it with requireStack().
    *
    * @var string[]
    */
@@ -60,7 +61,7 @@ abstract class AbstractBenchmark {
    * Clear the ambient environment so a benchmark controls its own scenario.
    *
    * Run once per iteration before any scenario env vars are set, so the host's
-   * own platform/stack signals never leak into the measurement.
+   * platform and stack env vars never leak into the measurement.
    */
   protected function neutralizeEnvironment(): void {
     putenv('ENVIRONMENT_TYPE');
@@ -69,6 +70,29 @@ abstract class AbstractBenchmark {
     foreach (static::SIGNAL_ENV_VARS as $name) {
       putenv($name);
       unset($_ENV[$name], $_SERVER[$name]);
+    }
+  }
+
+  /**
+   * Fail the scenario when the host resolves a stack other than the expected.
+   *
+   * Container hosts resolve the container stack through filesystem probes
+   * that no env var masks. Throwing makes PHPBench report the subject as
+   * errored instead of recording a measurement of a different path.
+   *
+   * @param string $expected
+   *   The ID of the stack the scenario measures.
+   *
+   * @throws \RuntimeException
+   *   When the resolved stack differs from the expected one.
+   */
+  protected function requireStack(string $expected): void {
+    $this->resetDetector();
+    $actual = Environment::getActiveStack()?->id();
+    $this->resetDetector();
+
+    if ($actual !== $expected) {
+      throw new \RuntimeException(sprintf('Benchmark scenario requires the "%s" stack, but this host resolves the "%s" stack.', $expected, $actual ?? 'none'));
     }
   }
 
