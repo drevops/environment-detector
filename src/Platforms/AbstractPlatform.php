@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\EnvironmentDetector\Platforms;
 
-use DrevOps\EnvironmentDetector\DispatchesContextualization;
+use DrevOps\EnvironmentDetector\DispatchesContextualizationTrait;
 
 /**
  * Abstract platform.
@@ -15,7 +15,7 @@ use DrevOps\EnvironmentDetector\DispatchesContextualization;
  */
 abstract class AbstractPlatform implements PlatformInterface {
 
-  use DispatchesContextualization;
+  use DispatchesContextualizationTrait;
 
   /**
    * Platform ID. Platforms should override this constant.

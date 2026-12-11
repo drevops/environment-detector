@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace DrevOps\EnvironmentDetector\Stacks;
 
-use DrevOps\EnvironmentDetector\DispatchesContextualization;
+use DrevOps\EnvironmentDetector\DispatchesContextualizationTrait;
 
 /**
  * Abstract stack.
@@ -15,7 +15,7 @@ use DrevOps\EnvironmentDetector\DispatchesContextualization;
  */
 abstract class AbstractStack implements StackInterface {
 
-  use DispatchesContextualization;
+  use DispatchesContextualizationTrait;
 
   /**
    * Stack ID. Stacks should override this constant.
