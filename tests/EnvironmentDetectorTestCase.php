@@ -131,7 +131,7 @@ class EnvironmentDetectorTestCase extends TestCase {
     return $mock;
   }
 
-  protected function mockContext(bool|callable|null $active = TRUE, string $id = 'mocked_context', ?callable $contextualize = NULL): ContextInterface {
+  protected function mockContext(bool|callable|null $active = TRUE, callable|null $contextualize = NULL, string $id = 'mocked_context'): ContextInterface {
     $mock = $this->createMock(ContextInterface::class);
 
     if (is_callable($active)) {

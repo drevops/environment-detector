@@ -154,8 +154,8 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
   }
 
   public function testMultipleActiveContextsException(): void {
-    $context1 = $this->mockContext(TRUE, 'active-id');
-    $context2 = $this->mockContext(TRUE, 'active-id-2');
+    $context1 = $this->mockContext(TRUE, id: 'active-id');
+    $context2 = $this->mockContext(TRUE, id: 'active-id-2');
 
     $this->expectException(\Exception::class);
     $this->expectExceptionMessageMatches('/Multiple active contexts detected/');
@@ -184,8 +184,8 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
   }
 
   public function testDuplicateContextIdsException(): void {
-    $context1 = $this->mockContext(FALSE, 'duplicate-id');
-    $context2 = $this->mockContext(FALSE, 'duplicate-id');
+    $context1 = $this->mockContext(FALSE, id: 'duplicate-id');
+    $context2 = $this->mockContext(FALSE, id: 'duplicate-id');
 
     $this->expectException(\InvalidArgumentException::class);
     $this->expectExceptionMessage('Context with ID "duplicate-id" is already registered');
@@ -225,7 +225,7 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
 
   #[DataProvider('dataProviderContextualization')]
   public function testContextualization(bool $contextualize, bool $has_active_context, int $expected_context_calls, int $expected_platform_calls): void {
-    $mock_context = $this->mockContext($has_active_context, 'test-context');
+    $mock_context = $this->mockContext($has_active_context, id: 'test-context');
     $mock_platform = $this->mockPlatform(Environment::STAGE, TRUE, id: 'test-platform');
 
     // @phpstan-ignore-next-line
@@ -251,7 +251,7 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
   public function testActiveStackGetsContextualized(): void {
     $this->requireBareMetalHost();
 
-    $context = $this->mockContext(TRUE, 'stacks-context');
+    $context = $this->mockContext(TRUE, id: 'stacks-context');
     $platform = $this->mockPlatform(Environment::STAGE, TRUE, id: 'stacks-platform');
 
     $active_stack = $this->mockStack(TRUE, id: 'stack-active');
