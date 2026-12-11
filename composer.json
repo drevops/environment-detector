@@ -13,8 +13,10 @@
     ],
     "homepage": "https://github.com/drevops/environment-detector",
     "support": {
+        "email": "security@drevops.com",
         "issues": "https://github.com/drevops/environment-detector/issues",
-        "source": "https://github.com/drevops/environment-detector"
+        "source": "https://github.com/drevops/environment-detector",
+        "security": "https://github.com/drevops/environment-detector/security/policy"
     },
     "require": {
         "php": ">=8.3"
