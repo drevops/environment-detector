@@ -159,7 +159,7 @@ class Environment {
   /**
    * Pre-defined platform classes.
    *
-   * @var array<string>
+   * @var array<class-string<PlatformInterface>>
    */
   protected const PLATFORMS = [
     Acquia::class,
@@ -179,7 +179,7 @@ class Environment {
    * The generic Container and Native fallbacks are appended in
    * collectStacks() so they always run after these and any user additions.
    *
-   * @var array<string>
+   * @var array<class-string<StackInterface>>
    */
   protected const STACKS = [
     Ddev::class,
