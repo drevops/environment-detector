@@ -38,6 +38,8 @@ final class EnvironmentDrupalEntryPointTest extends EnvironmentDetectorTestCase 
   }
 
   /**
+   * Tests the entry point with site settings that carry no Drupal signal.
+   *
    * @param array<string, mixed> $settings
    *   The site settings defined before the entry point is required.
    */
@@ -55,15 +57,15 @@ final class EnvironmentDrupalEntryPointTest extends EnvironmentDetectorTestCase 
   }
 
   /**
-   * @return array<string, array{0: array<string, mixed>}>
+   * Provides site settings that carry no Drupal signal.
+   *
+   * @return \Iterator<string, array{array<string, mixed>}>
    *   The data provider cases.
    */
-  public static function dataProviderEntryPointWithoutDrupalSignal(): array {
-    return [
-      'no settings' => [[]],
-      'hash_salt not set' => [['file_public_path' => 'sites/default/files']],
-      'hash_salt empty' => [['hash_salt' => '']],
-    ];
+  public static function dataProviderEntryPointWithoutDrupalSignal(): \Iterator {
+    yield 'no settings' => [[]];
+    yield 'hash_salt not set' => [['file_public_path' => 'sites/default/files']];
+    yield 'hash_salt empty' => [['hash_salt' => '']];
   }
 
   public function testEntryPointAfterInitIsNoop(): void {
