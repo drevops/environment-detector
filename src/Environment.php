@@ -613,7 +613,7 @@ class Environment {
   /**
    * Get the list of registered contexts.
    *
-   * @param array<int, \DrevOps\EnvironmentDetector\Contexts\ContextInterface|class-string<\DrevOps\EnvironmentDetector\Contexts\ContextInterface>> $additional
+   * @param array<int,\DrevOps\EnvironmentDetector\Contexts\ContextInterface|class-string<\DrevOps\EnvironmentDetector\Contexts\ContextInterface>> $additional
    *   An array of additional contexts or class names to register.
    *
    * @return \DrevOps\EnvironmentDetector\Contexts\ContextInterface[]

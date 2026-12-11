@@ -284,9 +284,9 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
     self::envSet('AH_SITE_ENVIRONMENT', 'prod');
     self::envSet('DOCKER', 'TRUE');
 
-    /** @var array<string, mixed> $settings */
+    /** @var array<string,mixed> $settings */
     $settings = ['hash_salt' => 'abc'];
-    /** @var array<string, mixed> $config */
+    /** @var array<string,mixed> $config */
     $config = [];
 
     Environment::init(contexts: [new Drupal($settings, $config)]);
