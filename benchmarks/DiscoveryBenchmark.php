@@ -17,6 +17,10 @@ use PhpBench\Attributes as Bench;
  * measurement registers the additional rings and runs a full discovery. A warm
  * init() would rebuild the input and return early instead.
  *
+ * Each subject probes active() on every entry of the ring it extends. Type
+ * detection probes platforms; stacks and contexts are probed through their
+ * getters, since init() without contextualization never resolves them.
+ *
  * @package DrevOps\EnvironmentDetector\Benchmarks
  */
 class DiscoveryBenchmark extends AbstractBenchmark {
@@ -117,6 +121,7 @@ class DiscoveryBenchmark extends AbstractBenchmark {
     }
 
     Environment::init(contextualize: FALSE, stacks: $stacks);
+    Environment::getActiveStack();
   }
 
   public function provideCustomStacks(): \Generator {
@@ -166,6 +171,7 @@ class DiscoveryBenchmark extends AbstractBenchmark {
     }
 
     Environment::init(contextualize: FALSE, contexts: $contexts);
+    Environment::getActiveContext();
   }
 
   public function provideCustomContexts(): \Generator {
