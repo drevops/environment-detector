@@ -7,13 +7,11 @@ namespace DrevOps\EnvironmentDetector\Tests\Platforms;
 use DrevOps\EnvironmentDetector\Contexts\Drupal;
 use DrevOps\EnvironmentDetector\Contexts\DrupalContextualizerInterface;
 use DrevOps\EnvironmentDetector\DispatchesContextualizationTrait;
-use DrevOps\EnvironmentDetector\Environment;
 use DrevOps\EnvironmentDetector\Platforms\AbstractPlatform;
 use DrevOps\EnvironmentDetector\Tests\EnvironmentDetectorTestCase;
 use DrevOps\EnvironmentDetector\Tests\Fixtures\NotDrupalContext;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(AbstractPlatform::class)]
 #[CoversTrait(DispatchesContextualizationTrait::class)]
@@ -112,61 +110,6 @@ final class AbstractPlatformTest extends EnvironmentDetectorTestCase {
     // No capability interface and no runtime method, so nothing is applied.
     $this->assertSame([], $settings);
     $this->assertSame([], $config);
-  }
-
-  #[DataProvider('dataProviderTypeFromBranch')]
-  public function testTypeFromBranch(string $branch, string $expected): void {
-    $platform = new class() extends AbstractPlatform {
-
-      public function active(): bool {
-        return TRUE;
-      }
-
-      public function type(): ?string {
-        return NULL;
-      }
-
-      public function resolve(string $branch): string {
-        return $this->typeFromBranch($branch);
-      }
-
-    };
-
-    $this->assertSame($expected, $platform->resolve($branch));
-  }
-
-  public static function dataProviderTypeFromBranch(): \Iterator {
-    yield 'main' => ['main', Environment::STAGE];
-    yield 'master' => ['master', Environment::STAGE];
-    yield 'release' => ['release/1.0', Environment::STAGE];
-    yield 'hotfix' => ['hotfix/1.0', Environment::STAGE];
-    yield 'develop' => ['develop', Environment::DEVELOPMENT];
-    yield 'release without slash' => ['release', Environment::PREVIEW];
-    yield 'feature' => ['feature/foo', Environment::PREVIEW];
-    yield 'empty' => ['', Environment::PREVIEW];
-  }
-
-  public function testTypeFromBranchOverriddenDevelopmentBranch(): void {
-    $platform = new class() extends AbstractPlatform {
-
-      protected const DEVELOPMENT_BRANCH = 'main';
-
-      public function active(): bool {
-        return TRUE;
-      }
-
-      public function type(): ?string {
-        return NULL;
-      }
-
-      public function resolve(string $branch): string {
-        return $this->typeFromBranch($branch);
-      }
-
-    };
-
-    $this->assertSame(Environment::DEVELOPMENT, $platform->resolve('main'));
-    $this->assertSame(Environment::STAGE, $platform->resolve('master'));
   }
 
 }

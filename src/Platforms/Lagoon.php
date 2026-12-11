@@ -53,7 +53,22 @@ class Lagoon extends AbstractPlatform implements DrupalContextualizerInterface {
       return Environment::PRODUCTION;
     }
 
-    return $this->typeFromBranch($branch);
+    // `main`/`master` is a stage when production runs on another branch.
+    if ($branch === 'main' || $branch === 'master') {
+      return Environment::STAGE;
+    }
+
+    // Release and hotfix branches are cut for pre-production sign-off.
+    if (str_starts_with($branch, 'release/') || str_starts_with($branch, 'hotfix/')) {
+      return Environment::STAGE;
+    }
+
+    if ($branch === static::DEVELOPMENT_BRANCH) {
+      return Environment::DEVELOPMENT;
+    }
+
+    // Any other branch is an ephemeral per-branch build - a preview.
+    return Environment::PREVIEW;
   }
 
   /**

@@ -41,12 +41,29 @@ class PlatformSh extends AbstractPlatform {
 
     // Beyond production and staging, an environment not typed 'development' is
     // not one of the persistent tiers, so it is an ephemeral preview. A
-    // 'development' environment is narrowed to a tier by its deployed branch.
+    // 'development' environment is narrowed to a tier by its deployed branch
+    // below, with the same rules as Lagoon.
     if ($env_type !== 'development') {
       return Environment::PREVIEW;
     }
 
-    return $this->typeFromBranch((string) getenv('PLATFORM_BRANCH'));
+    $branch = (string) getenv('PLATFORM_BRANCH');
+
+    if ($branch === 'main' || $branch === 'master') {
+      return Environment::STAGE;
+    }
+
+    // Release and hotfix branches are cut for pre-production sign-off.
+    if (str_starts_with($branch, 'release/') || str_starts_with($branch, 'hotfix/')) {
+      return Environment::STAGE;
+    }
+
+    if ($branch === static::DEVELOPMENT_BRANCH) {
+      return Environment::DEVELOPMENT;
+    }
+
+    // Any other branch is an ephemeral per-branch build - a preview.
+    return Environment::PREVIEW;
   }
 
 }
