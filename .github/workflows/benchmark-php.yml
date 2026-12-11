@@ -81,7 +81,8 @@ jobs:
           } >> pr_comment.md
 
       - name: Comment PR with performance results
-        if: github.event_name == 'pull_request' && hashFiles('.logs/performance-report.html') != ''
+        # A fork pull request gets a read-only token, so the comment would fail.
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('.logs/performance-report.html') != ''
         uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5
         with:
           issue-number: ${{ github.event.pull_request.number }}
