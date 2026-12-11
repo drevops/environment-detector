@@ -48,9 +48,8 @@ class Skpr extends AbstractPlatform implements DrupalContextualizerInterface {
    * @see https://docs.skpr.io/integrations/drupal
    */
   public function contextualizeDrupal(Drupal $context): void {
-    // Outside a real Skpr+Drupal runtime there is nothing to configure. This
-    // guard depends on runtime presence of SkprConfig and DRUPAL_ROOT, so it is
-    // not exercisable from tests.
+    // SkprConfig and DRUPAL_ROOT exist only in a real Skpr and Drupal runtime,
+    // so tests cannot reach this guard.
     // @codeCoverageIgnoreStart
     if (!class_exists(SkprConfig::class) || !defined('DRUPAL_ROOT')) {
       return;

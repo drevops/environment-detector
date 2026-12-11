@@ -2,11 +2,11 @@
 
 Follow this page to report a security issue in this project.
 
-## Supported versions
+## ✅ Supported versions
 
 Security fixes go into the latest release only. Before you report an issue, confirm that it affects the latest release or `main`.
 
-## Report a vulnerability
+## 🚨 Report a vulnerability
 
 Report a vulnerability privately, so it stays hidden until a fix is out. Use either channel:
 
@@ -22,7 +22,7 @@ Include the following in your report:
 - The steps to reproduce it, with a proof of concept when you have one
 - Any fix or workaround you know of
 
-## What happens after you report
+## 📣 What happens after you report
 
 We reply to every report within 14 days. When we confirm the issue, we agree on a disclosure date with you and prepare the fix in a private fork.
 

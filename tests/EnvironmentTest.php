@@ -9,6 +9,8 @@ use DrevOps\EnvironmentDetector\Contexts\Drupal;
 use DrevOps\EnvironmentDetector\Environment;
 use DrevOps\EnvironmentDetector\Platforms\AbstractPlatform;
 use DrevOps\EnvironmentDetector\Stacks\AbstractStack;
+use DrevOps\EnvironmentDetector\Tests\Fixtures\FixturePlatform;
+use DrevOps\EnvironmentDetector\Tests\Fixtures\FixtureStack;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -305,6 +307,34 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
     $this->assertTrue($settings['auto_create_htaccess']);
     $this->assertFalse($config['acquia_hosting_settings_autoconnect']);
     $this->assertArrayNotHasKey('reverse_proxy', $settings);
+  }
+
+  public function testContextualizeAppliesDeferredContext(): void {
+    $settings = ['hash_salt' => 'abc'];
+    $config = [];
+
+    Environment::init(contextualize: FALSE, contexts: [new Drupal($settings, $config)]);
+    $this->assertArrayNotHasKey('environment', $settings);
+
+    Environment::contextualize();
+    $this->assertSame(Environment::LOCAL, $settings['environment']);
+  }
+
+  public function testContextualizeInitializesDetector(): void {
+    Environment::contextualize();
+
+    $this->assertSame(Environment::LOCAL, getenv('ENVIRONMENT_TYPE'));
+  }
+
+  public function testClassStringPlatformAndStackAreInstantiated(): void {
+    self::envSet('FIXTURE_PLATFORM', 'TRUE');
+    self::envSet('FIXTURE_STACK', 'TRUE');
+
+    Environment::init(contextualize: FALSE, platforms: [FixturePlatform::class], stacks: [FixtureStack::class]);
+
+    $this->assertSame(Environment::STAGE, getenv('ENVIRONMENT_TYPE'));
+    $this->assertSame('fixture_platform', Environment::getActivePlatform()?->id());
+    $this->assertSame('fixture_stack', Environment::getActiveStack()?->id());
   }
 
   public function testExplicitContextReplacesBuiltin(): void {

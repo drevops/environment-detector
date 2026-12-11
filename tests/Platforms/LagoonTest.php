@@ -26,12 +26,7 @@ final class LagoonTest extends PlatformTestCase {
   public static function dataProviderType(): array {
     // Each row is [LAGOON_ENVIRONMENT_TYPE, ENVIRONMENT_PRODUCTION_BRANCH,
     // LAGOON_GIT_BRANCH, expected type]. A value of 'unset' leaves that
-    // variable unset. Env-type 'production' is always production. Under
-    // env-type 'development', the branch decides the tier: the production
-    // branch is production; main/master (when not the production branch),
-    // release/* and hotfix/* are stage; 'develop' is development; anything
-    // else is an ephemeral preview. Any other env-type (including unset) is
-    // also a preview.
+    // variable unset.
     $matrix = [
       ['development', 'master', 'master', Environment::PRODUCTION],
       ['development', 'master', 'main', Environment::STAGE],

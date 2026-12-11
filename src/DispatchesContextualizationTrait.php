@@ -22,9 +22,8 @@ trait DispatchesContextualizationTrait {
    * {@inheritdoc}
    */
   public function contextualize(ContextInterface $context): void {
-    // The built-in Drupal context is dispatched through the typed interface so
-    // the common path never pays for reflection; a ring that does not
-    // contextualize Drupal is simply a no-op here.
+    // Dispatch the Drupal context through the typed interface to skip
+    // reflection. A ring without DrupalContextualizerInterface does nothing.
     if ($context instanceof Drupal) {
       if ($this instanceof DrupalContextualizerInterface) {
         $this->contextualizeDrupal($context);
