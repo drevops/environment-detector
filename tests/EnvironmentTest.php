@@ -254,23 +254,23 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
     $context = $this->mockContext(TRUE, 'stacks-context');
     $platform = $this->mockPlatform(Environment::STAGE, TRUE, id: 'stacks-platform');
 
-    $stack_active = $this->mockStack(TRUE, id: 'stack-active');
-    $stack_other = $this->mockStack(TRUE, id: 'stack-other');
-    $stack_inactive = $this->mockStack(FALSE, id: 'stack-inactive');
+    $active_stack = $this->mockStack(TRUE, id: 'stack-active');
+    $other_stack = $this->mockStack(TRUE, id: 'stack-other');
+    $inactive_stack = $this->mockStack(FALSE, id: 'stack-inactive');
 
     // Only the single active stack is contextualized; the rest are never
     // consulted once a match is found.
     // @phpstan-ignore-next-line
-    $stack_active->expects($this->once())->method('contextualize')->with($context);
+    $active_stack->expects($this->once())->method('contextualize')->with($context);
     // @phpstan-ignore-next-line
-    $stack_other->expects($this->never())->method('contextualize');
+    $other_stack->expects($this->never())->method('contextualize');
     // @phpstan-ignore-next-line
-    $stack_inactive->expects($this->never())->method('contextualize');
+    $inactive_stack->expects($this->never())->method('contextualize');
 
     Environment::init(
       contextualize: TRUE,
       platforms: [$platform],
-      stacks: [$stack_active, $stack_other, $stack_inactive],
+      stacks: [$active_stack, $other_stack, $inactive_stack],
       contexts: [$context],
     );
 
