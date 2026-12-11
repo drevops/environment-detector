@@ -26,10 +26,10 @@ abstract class PlatformTestCase extends EnvironmentDetectorTestCase {
   }
 
   #[DataProvider('dataProviderActive')]
-  public function testActive(callable $before, bool $expect_equals, ?callable $after = NULL): void {
+  public function testActive(callable $before, bool $expect_active, ?callable $after = NULL): void {
     $before();
 
-    if ($expect_equals) {
+    if ($expect_active) {
       $this->assertSame($this->platformId, Environment::getActivePlatform()?->id(), sprintf('Platform ID is %s', $this->platformId));
     }
     else {
