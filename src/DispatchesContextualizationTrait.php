@@ -16,7 +16,7 @@ use DrevOps\EnvironmentDetector\Contexts\DrupalContextualizerInterface;
  *
  * @package DrevOps\EnvironmentDetector
  */
-trait DispatchesContextualization {
+trait DispatchesContextualizationTrait {
 
   /**
    * {@inheritdoc}
