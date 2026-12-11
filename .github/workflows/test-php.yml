@@ -125,7 +125,9 @@ jobs:
 
       - name: Upload coverage report to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
-        if: matrix.php-versions == '8.4' && matrix.deps == 'normal' && matrix.os == 'ubuntu-latest' && env.CODECOV_TOKEN != ''
+        # A fork pull request gets no secrets, so it uploads without a token,
+        # which Codecov accepts for forks of a public repository.
+        if: matrix.php-versions == '8.4' && matrix.deps == 'normal' && matrix.os == 'ubuntu-latest' && (env.CODECOV_TOKEN != '' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))
         with:
           files: .logs/cobertura.xml
           fail_ci_if_error: true
