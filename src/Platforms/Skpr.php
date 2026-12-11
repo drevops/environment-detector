@@ -22,6 +22,16 @@ class Skpr extends AbstractPlatform implements DrupalContextualizerInterface {
   public const ID = 'skpr';
 
   /**
+   * Constructs a Skpr platform.
+   *
+   * @param string $dataDirectory
+   *   Directory holding the Skpr 'config.json', 'hostnames.json' and
+   *   'ip-ranges.json' files.
+   */
+  public function __construct(protected string $dataDirectory = '/etc/skpr/data') {
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function active(): bool {
@@ -48,16 +58,15 @@ class Skpr extends AbstractPlatform implements DrupalContextualizerInterface {
    * @see https://docs.skpr.io/integrations/drupal
    */
   public function contextualizeDrupal(Drupal $context): void {
-    // SkprConfig and DRUPAL_ROOT exist only in a real Skpr and Drupal runtime,
-    // so tests cannot reach this guard.
-    // @codeCoverageIgnoreStart
+    // The 'skpr/config' package is optional, and only Drupal defines
+    // DRUPAL_ROOT.
     if (!class_exists(SkprConfig::class) || !defined('DRUPAL_ROOT')) {
       return;
     }
-    // @codeCoverageIgnoreEnd
+
     $settings = &$context->settings;
 
-    $skpr = SkprConfig::create()->load();
+    $skpr = SkprConfig::create()->load($this->dataDirectory . '/config.json');
 
     $settings['file_public_path'] = 'sites/default/files';
     $settings['file_temp_path'] = $skpr->get('mount.temporary') ?: '/tmp';
@@ -67,19 +76,15 @@ class Skpr extends AbstractPlatform implements DrupalContextualizerInterface {
     ];
 
     $settings['trusted_host_patterns'][] = '^127\.0\.0\.1$';
-    // Skpr reads hostnames from a fixed absolute path that is only present in a
-    // real Skpr runtime, so the loop body cannot be reached from tests.
-    foreach ($skpr->hostNames() as $hostname) {
-      // @codeCoverageIgnoreStart
+    foreach ($skpr->hostNames($this->dataDirectory . '/hostnames.json') as $hostname) {
       $settings['trusted_host_patterns'][] = '^' . preg_quote($hostname, '#') . '$';
-      // @codeCoverageIgnoreEnd
     }
 
     if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
       $settings['reverse_proxy'] = TRUE;
       $settings['reverse_proxy_proto_header'] = 'HTTP_CLOUDFRONT_FORWARDED_PROTO';
       $settings['reverse_proxy_port_header'] = 'SERVER_PORT';
-      $settings['reverse_proxy_addresses'] = $skpr->ipRanges();
+      $settings['reverse_proxy_addresses'] = $skpr->ipRanges($this->dataDirectory . '/ip-ranges.json');
     }
   }
 
