@@ -140,6 +140,8 @@ Environment::init(
 );
 ```
 
+To apply the context settings at a point you choose, pass `contextualize: FALSE` and call `Environment::contextualize()` later.
+
 The fallback applies only when a platform is active but returns no type. It defaults to `development`, which keeps local settings out of production and production settings out of local.
 
 ## 🏢 Platforms

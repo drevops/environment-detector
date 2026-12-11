@@ -321,10 +321,10 @@ class Environment {
    * @param string $fallback
    *   The fallback environment type to use if the active platform is not able
    *   to determine the environment type. Default is Environment::DEVELOPMENT.
-   * @param array<int,\DrevOps\EnvironmentDetector\Platforms\PlatformInterface> $platforms
-   *   An array of additional platform classes to register.
-   * @param array<int,\DrevOps\EnvironmentDetector\Stacks\StackInterface> $stacks
-   *   An array of additional stack classes to register.
+   * @param array<int,\DrevOps\EnvironmentDetector\Platforms\PlatformInterface|class-string<\DrevOps\EnvironmentDetector\Platforms\PlatformInterface>> $platforms
+   *   An array of additional platforms or class names to register.
+   * @param array<int,\DrevOps\EnvironmentDetector\Stacks\StackInterface|class-string<\DrevOps\EnvironmentDetector\Stacks\StackInterface>> $stacks
+   *   An array of additional stacks or class names to register.
    * @param array<int,\DrevOps\EnvironmentDetector\Contexts\ContextInterface|class-string<\DrevOps\EnvironmentDetector\Contexts\ContextInterface>> $contexts
    *   An array of additional contexts or class names to register.
    */
@@ -352,6 +352,19 @@ class Environment {
     }
 
     static::$isInitialized = TRUE;
+  }
+
+  /**
+   * Apply the active context.
+   *
+   * Initializes the detector without contextualization if it has not run yet,
+   * then applies the active context, platform and stack changes. Call it after
+   * ::init(contextualize: FALSE) to apply the context at a chosen point.
+   */
+  public static function contextualize(): void {
+    static::init(contextualize: FALSE);
+
+    static::applyActiveContext();
   }
 
   /**
@@ -455,8 +468,8 @@ class Environment {
   /**
    * Get the list of registered platforms.
    *
-   * @param array<int,\DrevOps\EnvironmentDetector\Platforms\PlatformInterface> $additional
-   *   An array of additional platform classes to register.
+   * @param array<int,\DrevOps\EnvironmentDetector\Platforms\PlatformInterface|class-string<\DrevOps\EnvironmentDetector\Platforms\PlatformInterface>> $additional
+   *   An array of additional platforms or class names to register.
    *
    * @return \DrevOps\EnvironmentDetector\Platforms\PlatformInterface[]
    *   An array of registered platforms.
@@ -506,8 +519,8 @@ class Environment {
   /**
    * Get the list of registered stacks.
    *
-   * @param array<int,\DrevOps\EnvironmentDetector\Stacks\StackInterface> $additional
-   *   An array of additional stack classes to register.
+   * @param array<int,\DrevOps\EnvironmentDetector\Stacks\StackInterface|class-string<\DrevOps\EnvironmentDetector\Stacks\StackInterface>> $additional
+   *   An array of additional stacks or class names to register.
    *
    * @return \DrevOps\EnvironmentDetector\Stacks\StackInterface[]
    *   An array of registered stacks.

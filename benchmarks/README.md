@@ -39,7 +39,7 @@ For scale, within a single request:
 | **Full cold environment detection** | **~0.01-0.03 ms (tens of μs)** |
 | One `getenv()` | ~0.001 ms (~1 μs) |
 
-Opcode caching keeps these numbers low in production. PHP compiles each source file to bytecode on first use. OPcache stores that bytecode in shared memory and serves it on every later request. The autoloader's work of finding, parsing and compiling the detector's classes happens once at deploy time and is reused on every request. Preloading goes further and loads classes into shared memory before the first request runs.
+Opcode caching keeps these numbers low in production. PHP compiles each source file to bytecode on first use. OPcache stores that bytecode in shared memory and serves it on every later request. The autoloader's work of finding, parsing and compiling the detector's classes happens on the first request after PHP starts, and every later request reuses it. Preloading goes further and loads classes into shared memory before the first request runs.
 
 So the object-oriented structure costs close to nothing in a warm process: the platform, stack and context classes, their interfaces and the trait. What remains at runtime is the small, irreducible work of inspecting the environment to identify the active platform, stack and context.
 
