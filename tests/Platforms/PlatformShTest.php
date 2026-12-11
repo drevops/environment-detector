@@ -7,7 +7,6 @@ namespace DrevOps\EnvironmentDetector\Tests\Platforms;
 use DrevOps\EnvironmentDetector\Environment;
 use DrevOps\EnvironmentDetector\Platforms\PlatformSh;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PlatformSh::class)]
 #[CoversClass(Environment::class)]
@@ -53,8 +52,8 @@ final class PlatformShTest extends PlatformTestCase {
     yield [
       fn() => self::envSet('PLATFORM_ENVIRONMENT_TYPE', 'staging'),
       Environment::STAGE,
-      function (TestCase $test_case): void {
-          $test_case->assertTrue(Environment::isStage());
+      function ($test): void {
+          $test->assertTrue(Environment::isStage());
       },
     ];
     yield [
