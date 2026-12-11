@@ -25,7 +25,7 @@ abstract class StackTestCase extends EnvironmentDetectorTestCase {
   }
 
   #[DataProvider('dataProviderActive')]
-  public function testActive(callable $before, bool $expect_active, ?callable $after = NULL): void {
+  public function testActive(callable $before, bool $expect_active): void {
     $before();
 
     $active_id = Environment::getActiveStack()?->id();
@@ -35,10 +35,6 @@ abstract class StackTestCase extends EnvironmentDetectorTestCase {
     }
     else {
       $this->assertNotSame($this->stackId, $active_id, sprintf('Stack %s is not active', $this->stackId));
-    }
-
-    if ($after !== NULL) {
-      $after($this);
     }
   }
 
