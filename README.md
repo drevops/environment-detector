@@ -332,6 +332,12 @@ The `DRUPAL_*` variables take effect only when the [Drupal](#contexts) context i
 
 ## Security
 
+The detector trusts the PHP process environment. It reads environment variables and a few fixed files, such as `/.dockerenv` and `/proc/1/cgroup`, to detect the platform and the stack. Anyone who can set environment variables for the process controls the detected type and the settings the detector writes. A pre-set `ENVIRONMENT_TYPE` replaces detection.
+
+The detector writes the type to the `ENVIRONMENT_TYPE` environment variable. When the Drupal context is active, it also writes Drupal settings, such as `trusted_host_patterns`, file paths and reverse proxy settings. Variables such as `LAGOON_ROUTES`, `SERVICE_HOSTS` and `LOCALDEV_URL` become `trusted_host_patterns` entries. On Skpr, a request with an `X-Forwarded-For` header turns on Drupal's reverse proxy settings, limited to Skpr's IP ranges.
+
+Treat `AH_SITE_GROUP` and `DRUPAL_ACQUIA_SETTINGS_FILE` as code: on Acquia, the detector runs `require` on the settings file they name.
+
 To report a vulnerability privately, follow [`SECURITY.md`](SECURITY.md). It also lists the versions that get security fixes.
 
 ---

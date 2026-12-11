@@ -70,16 +70,19 @@ jobs:
       - name: Format performance results for PR comment
         if: github.event_name == 'pull_request' && hashFiles('.logs/performance-report.html') != ''
         run: |
-          echo "## 🚀 Performance comparison (informational)" >> pr_comment.md
-          echo "" >> pr_comment.md
-          echo "_A tracking signal, not a pass/fail gate: microsecond benchmarks land on a different shared CI runner each run, so percentages vs the committed baseline shift run-to-run regardless of the code._" >> pr_comment.md
-          echo "" >> pr_comment.md
-          echo "<div>" >> pr_comment.md
-          sed -n '/<table/,/<\/table>/p' .logs/performance-report.html >> pr_comment.md
-          echo "</div>" >> pr_comment.md
+          {
+            echo "## 🚀 Performance comparison (informational)"
+            echo ""
+            echo "_A tracking signal, not a pass/fail gate: microsecond benchmarks land on a different shared CI runner each run, so percentages vs the committed baseline shift run-to-run regardless of the code._"
+            echo ""
+            echo "<div>"
+            sed -n '/<table/,/<\/table>/p' .logs/performance-report.html
+            echo "</div>"
+          } >> pr_comment.md
 
       - name: Comment PR with performance results
-        if: github.event_name == 'pull_request' && hashFiles('.logs/performance-report.html') != ''
+        # A fork pull request gets a read-only token, so the comment would fail.
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('.logs/performance-report.html') != ''
         uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5
         with:
           issue-number: ${{ github.event.pull_request.number }}
@@ -90,20 +93,22 @@ jobs:
         id: find-issue
         run: |
           ISSUE_NUMBER=$(gh issue list --state open --search "Performance benchmarks" --json number --jq '.[0].number')
-          echo "issue-number=$ISSUE_NUMBER" >> $GITHUB_OUTPUT
+          echo "issue-number=${ISSUE_NUMBER}" >> "${GITHUB_OUTPUT}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Format performance results for issue comment
         if: github.ref == 'refs/heads/main' && github.event_name == 'push' && hashFiles('.logs/performance-report.html') != ''
         run: |
-          echo "## 📊 Performance Benchmark Results" > issue_comment.md
-          echo "" >> issue_comment.md
-          echo "**Commit:** [\`${{ github.sha }}\`](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})" >> issue_comment.md
-          echo "**Date:** $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> issue_comment.md
-          echo "<div>" >> issue_comment.md
-          sed -n '/<table/,/<\/table>/p' .logs/performance-report.html >> issue_comment.md
-          echo "</div>" >> issue_comment.md
+          {
+            echo "## 📊 Performance Benchmark Results"
+            echo ""
+            echo "**Commit:** [\`${GITHUB_SHA}\`](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA})"
+            echo "**Date:** $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "<div>"
+            sed -n '/<table/,/<\/table>/p' .logs/performance-report.html
+            echo "</div>"
+          } > issue_comment.md
 
       - name: Post performance results to issue
         if: github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.find-issue.outputs.issue-number != ''
@@ -152,4 +157,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A .phpbench/storage
           git commit -m "Regenerated performance baseline on CI. [skip ci]" || echo "Baseline unchanged"
-          git push origin HEAD:${{ github.ref_name }}
+          git push origin "HEAD:${GITHUB_REF_NAME}"
