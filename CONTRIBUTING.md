@@ -38,7 +38,7 @@ Only the project's maintainers need the steps in this section.
 
 ### Update from the template
 
-To pull the latest infrastructure from the Scaffold template into this project, ask Claude Code to "update scaffold". Claude Code follows the instructions in [`AGENTS.md`](AGENTS.md).
+To pull the latest infrastructure from the Scaffold template into this project, ask Claude Code to "update scaffold". Claude Code follows the instructions in [`AGENTS.md`](https://github.com/drevops/environment-detector/blob/main/AGENTS.md).
 
 ### Configure the GitHub repository
 
