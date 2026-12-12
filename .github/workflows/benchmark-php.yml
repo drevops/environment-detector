@@ -94,7 +94,7 @@ jobs:
         # Anyone can open an issue, so only an issue opened by a maintainer is
         # accepted as the trend issue.
         run: |
-          ISSUE_NUMBER=$(gh api -X GET search/issues -f "q=repo:${GITHUB_REPOSITORY} is:issue is:open in:title \"Performance benchmarks\"" --jq '[.items[] | select((.title | endswith("Performance benchmarks")) and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")))] | sort_by(.number) | .[0].number // empty')
+          ISSUE_NUMBER=$(gh api -X GET search/issues --paginate -f per_page=100 -f "q=repo:${GITHUB_REPOSITORY} is:issue is:open in:title \"Performance benchmarks\"" --jq '.items[] | select((.title | endswith("Performance benchmarks")) and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | .number' | sort -n | sed -n 1p)
           echo "issue-number=${ISSUE_NUMBER}" >> "${GITHUB_OUTPUT}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
