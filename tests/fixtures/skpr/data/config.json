@@ -5,7 +5,7 @@
     "database.mysql.database": "drupal",
     "database.mysql.username": "drupal",
     "database.mysql.password": "drupal",
-    "mount.temporary": "\/tmp",
-    "mount.private": "sites\/default\/files\/private",
-    "mount.local": "\/app"
+    "mount.temporary": "\/mnt\/temporary",
+    "mount.private": "\/mnt\/private",
+    "mount.local": "\/mnt\/local"
 }
