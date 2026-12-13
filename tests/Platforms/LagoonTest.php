@@ -121,7 +121,7 @@ final class LagoonTest extends PlatformTestCase {
   }
 
   public static function dataProviderContextualizeDrupal(): \Iterator {
-    // Defaults: reverse proxy plus the PHP-process host and the amazee.io host.
+    // Defaults: reverse proxy plus the PHP-process host.
     yield 'defaults' => [
       fn(): null => NULL,
       [
@@ -129,7 +129,6 @@ final class LagoonTest extends PlatformTestCase {
         'reverse_proxy_header' => 'HTTP_TRUE_CLIENT_IP',
         'trusted_host_patterns' => [
           '^nginx\-php$',
-          '^.+\.amazee\.io$',
         ],
       ],
     ];
@@ -147,7 +146,6 @@ final class LagoonTest extends PlatformTestCase {
         'cache_prefix' => 'myproject_develop',
         'trusted_host_patterns' => [
           '^nginx\-php$',
-          '^.+\.amazee\.io$',
           '^(example1\.com|example2\.com)$',
         ],
       ],
@@ -164,7 +162,6 @@ final class LagoonTest extends PlatformTestCase {
         'cache_prefix' => 'myproject_master',
         'trusted_host_patterns' => [
           '^nginx\-php$',
-          '^.+\.amazee\.io$',
         ],
       ],
     ];
