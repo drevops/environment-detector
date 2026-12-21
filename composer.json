@@ -32,7 +32,7 @@
         "phpbench/phpbench": "^1.7.1",
         "phpstan/phpstan": "^2.4.0",
         "phpunit/phpunit": "^12.5.48",
-        "rector/rector": "^2.9.4",
+        "rector/rector": "^2.9.5",
         "skpr/config": "^3.0.2"
     },
     "minimum-stability": "stable",
