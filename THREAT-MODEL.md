@@ -44,10 +44,11 @@ The owners haven't listed any class yet.
 ## Validation
 
 - V1 A finding names the principal, the input that principal controls and each step from that input to the operation that does harm. (assumed)
-- V2 A finding that starts from an environment variable shows how P1 or P2 sets that variable. `README.md`, section "Security", states that the library trusts the process environment.
+- V2 A finding that claims an attacker controls an environment variable shows how P1 or P2 sets that variable. `README.md`, section "Security", states that the library trusts the process environment.
 - V3 A trusted host finding gives the variable's value, the resulting pattern and a host that the pattern matches and the site doesn't serve. (assumed)
 - V4 An environment type finding gives the full set of variables that the provider sets for that environment, with a link to the provider's documentation. (assumed)
-- V5 To check a finding, add a case to the class's data provider in `tests/Platforms/`, `tests/Stacks/` or `tests/EnvironmentTest.php`, then run `composer test`.
+- V5 To check a finding in S1, S2 or S3, add a case to the class's data provider in `tests/Platforms/`, `tests/Stacks/` or `tests/EnvironmentTest.php`, then run `composer test`.
+- V6 A finding in S4 names the workflow, the event that starts it, the job's permissions and the step that uses the input. (assumed)
 
 ## Surfaces
 
