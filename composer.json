@@ -30,7 +30,7 @@
         "ergebnis/composer-normalize": "^2.59.0",
         "opis/closure": "^4.5.0",
         "phpbench/phpbench": "^1.7.1",
-        "phpstan/phpstan": "^2.4.0",
+        "phpstan/phpstan": "^2.4.1",
         "phpunit/phpunit": "^12.5.50",
         "rector/rector": "^2.9.7",
         "skpr/config": "^3.0.2"
