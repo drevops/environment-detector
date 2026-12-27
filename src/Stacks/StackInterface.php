@@ -11,7 +11,7 @@ use DrevOps\EnvironmentDetector\Contexts\ContextInterface;
  *
  * A stack is the substrate an environment runs in (the native host, a
  * container, or a more specific container). It nests inside a platform and
- * never decides the environment type, so it has no type(). Exactly one stack is
+ * never decides the environment type, so it has no type(). Exactly 1 stack is
  * always active - the most specific one that matches, or the native host as the
  * last-resort fallback. The active stack may contribute settings.
  *

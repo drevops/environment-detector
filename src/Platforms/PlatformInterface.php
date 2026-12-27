@@ -11,7 +11,7 @@ use DrevOps\EnvironmentDetector\Contexts\ContextInterface;
  *
  * A platform is the outermost ring of a running environment - the hosting
  * provider (Acquia, Lagoon, ...) or the CI service (GitHub Actions, ...). It is
- * the only ring that decides the environment type. At most one platform can be
+ * the only ring that decides the environment type. At most 1 platform can be
  * active at a time.
  *
  * @package DrevOps\EnvironmentDetector\Platforms

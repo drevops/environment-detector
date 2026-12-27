@@ -49,7 +49,7 @@ class Upsun extends AbstractPlatform implements DrupalContextualizerInterface {
     // Beyond production and staging, an environment not typed 'development' is
     // not one of the persistent tiers, so it is an ephemeral preview. A
     // 'development' environment is narrowed to a tier by its deployed branch
-    // below, with the same rules as Lagoon.
+    // below.
     if ($env_type !== 'development') {
       return Environment::PREVIEW;
     }

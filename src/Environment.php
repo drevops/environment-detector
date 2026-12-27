@@ -36,7 +36,7 @@ use DrevOps\EnvironmentDetector\Stacks\StackInterface;
  * or the CI service (GitHub Actions, ...). It is the ONLY ring that carries the
  * environment type. The type is read off the "active" platform - a registered
  * platform that has detected the current environment using its own logic. At
- * most one platform can be active at a time; two active platforms is a genuine
+ * most 1 platform can be active at a time; 2 active platforms is a genuine
  * misconfiguration and throws. Add a custom platform via ::init(platforms: ...)
  * to register a class implementing PlatformInterface.
  *
@@ -54,7 +54,7 @@ use DrevOps\EnvironmentDetector\Stacks\StackInterface;
  * A stack is an inner ring - the substrate the environment runs in (a
  * container, or a more specific container). Stacks never carry the environment
  * type and never collide with a platform: a container inside Acquia or inside
- * CI is just an inner ring. The substrate is always resolved: exactly one stack
+ * CI is just an inner ring. The substrate is always resolved: exactly 1 stack
  * is active at a time - the most specific container that matches, or the native
  * host on bare metal. The active stack may contribute settings to the active
  * context.
@@ -64,7 +64,7 @@ use DrevOps\EnvironmentDetector\Stacks\StackInterface;
  * Contexts are the application/framework where settings land. A context applies
  * generic changes to the application; the active platform and the active stack
  * may then apply their own context-specific changes on top of the same target.
- * At most one context can be active at a time.
+ * At most 1 context can be active at a time.
  *
  * The discovered type is statically cached to be performant. The cache can be
  * reset using the ::reset() method, which resets the active platform, stack
@@ -197,7 +197,7 @@ class Environment {
   protected static string $fallback = self::DEVELOPMENT;
 
   /**
-   * The "active" platform. Only one platform can be active at a time.
+   * The "active" platform. Only 1 platform can be active at a time.
    */
   protected static ?PlatformInterface $platform = NULL;
 
@@ -209,7 +209,7 @@ class Environment {
   protected static ?array $platforms = NULL;
 
   /**
-   * The "active" stack. Only one stack can be active at a time.
+   * The "active" stack. Only 1 stack can be active at a time.
    */
   protected static ?StackInterface $stack = NULL;
 
@@ -221,7 +221,7 @@ class Environment {
   protected static ?array $stacks = NULL;
 
   /**
-   * The "active" context. Only one context can be active at a time.
+   * The "active" context. Only 1 context can be active at a time.
    */
   protected static ?ContextInterface $context = NULL;
 
@@ -429,6 +429,7 @@ class Environment {
           if ($active !== NULL) {
             throw new \Exception(sprintf('Multiple active environment platforms detected: %s and %s', $active->id(), $platform->id()));
           }
+
           $active = $platform;
         }
       }
@@ -591,6 +592,7 @@ class Environment {
           if ($active !== NULL) {
             throw new \Exception(sprintf('Multiple active contexts detected: %s and %s', $active->id(), $context->id()));
           }
+
           $active = $context;
         }
       }
@@ -619,6 +621,7 @@ class Environment {
       // with the same ID.
       $additional_instances = [];
       $override_ids = [];
+
       foreach ($additional as $instance) {
         $instance = is_string($instance) ? new $instance() : $instance;
 
