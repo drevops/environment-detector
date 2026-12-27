@@ -161,7 +161,7 @@ If `ENVIRONMENT_TYPE` is already set, the detector uses that value. Set it to fo
 
 ## 🌍 Environment types
 
-The built-in platforms resolve to 1 of the following types:
+With the built-in platforms, the detector resolves 1 of the following types:
 
 | Type | What it is | Lifespan |
 |------|-----------|----------|
@@ -258,7 +258,7 @@ The following table lists the signal each hosting platform reads and the values 
 
 Every hosting platform except Lagoon is active when its signal is set. Lagoon is active when `LAGOON_KUBERNETES` is set, and reads its type from `LAGOON_ENVIRONMENT_TYPE`. Pantheon ignores a `PANTHEON_ENVIRONMENT` of `ddev` or `lando`, which some local development tools set.
 
-Lagoon and Upsun resolve a `development` environment's branch with the same rules, so a branch resolves to the same type on both. On Lagoon, `main`/`master` resolve to `stage` unless one of them is named by `ENVIRONMENT_PRODUCTION_BRANCH`, in which case it is `production`. The branch names (`main`, `master`, `release/*`, `hotfix/*`, `develop`) are built-in conventions.
+Lagoon and Upsun resolve a `development` environment's branch with the same rules. The 1 exception is the branch that `ENVIRONMENT_PRODUCTION_BRANCH` names, which resolves to `production` on Lagoon only. The branch names (`main`, `master`, `release/*`, `hotfix/*`, `develop`) are built-in conventions.
 
 The `development` [fallback](#-configuration) applies only to custom platforms that return no type, because every built-in platform returns one. The CI platforms always resolve to `ci`. CircleCI is active when `CIRCLECI` is set, GitHub Actions when `GITHUB_WORKFLOW` is set and GitLab CI when `GITLAB_CI` is set.
 
