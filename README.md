@@ -34,6 +34,8 @@ Environment Detector answers 1 question with no configuration: **what kind of en
 
 ## 📦 Installation
 
+Environment Detector needs PHP 8.3 or later. Install it with Composer:
+
 ```bash
 composer require drevops/environment-detector
 ```
@@ -55,7 +57,7 @@ require DRUPAL_ROOT . '/../vendor/drevops/environment-detector/environment.drupa
 
 The detector recognizes Drupal by a non-empty `$settings['hash_salt']` or `$config['system.site']['uuid']`. When the line runs before either is set, it applies nothing.
 
-That line is the whole integration. With it in place, the detector:
+With that line in place, the detector:
 
 - resolves the environment type and writes it to `$settings['environment']`;
 - adds the universal loopback trusted hosts (`^localhost$`, `^127\.0\.0\.1$`);
@@ -63,6 +65,8 @@ That line is the whole integration. With it in place, the detector:
 - applies the active stack's Drupal settings, such as the container service-host allowlist and `LOCALDEV_URL`.
 
 The file loads with `require`, so it runs in the caller's scope. It passes the site's own `$settings` and `$config` to the detector by reference, so the detector writes to the variables Drupal core reads. A library that wrote to the global `$settings` would update a different variable, and Drupal would never see the settings. To extend or override the settings, see [Contexts](#-contexts).
+
+On Skpr, also run `composer require skpr/config`. Without that package, the detector resolves the type but applies no Skpr settings.
 
 #### Example `settings.php`
 
@@ -116,7 +120,7 @@ Environment::init(
 
 #### Where custom classes live
 
-The detector loads only the classes you pass to `init()`, so their files can live in any directory `settings.php` can load from. `settings.php` runs before Drupal registers module namespaces, so a class in a custom module's `src/` directory isn't found there. Autoload the classes from your project's root `composer.json`:
+The detector uses the custom classes you pass to `init()`, so their files can live in any directory `settings.php` can load from. `settings.php` runs before Drupal registers module namespaces, so a class in a custom module's `src/` directory isn't found there. Autoload the classes from your project's root `composer.json`:
 
 ```json
 {
@@ -195,7 +199,7 @@ A run is a set of nested rings, from the outermost ring inward to the applicatio
 1. **At most 1 platform is active.** 2 active platforms, such as Acquia *and* Lagoon, are a misconfiguration, so detection throws an exception.
 2. **Exactly 1 stack is always active.** The most specific match wins, so DDEV beats the generic `container`, and the native host matches when nothing else does. A container inside Acquia or inside CI is an inner ring, so it never collides with the platform.
 
-When a context is active, it applies its own generic changes first, then the active platform and the active stack apply their own on top. This also happens when `ENVIRONMENT_TYPE` is pre-set.
+When a context is active, it applies its own generic changes first, then the active platform applies its own on top, followed by the active stack. This also happens when `ENVIRONMENT_TYPE` is pre-set.
 
 ## 🔧 Configuration
 
@@ -211,9 +215,13 @@ Environment::init(
 );
 ```
 
+`platforms`, `stacks` and `contexts` take instances or class names, such as `MyStack::class`. A platform or stack whose ID is already registered throws an exception.
+
 On a Drupal site, make this call in place of the `require` line, as [Change the fallback or add detectors](#change-the-fallback-or-add-detectors) shows.
 
 To apply the context settings at a point you choose, pass `contextualize: FALSE` and call `Environment::contextualize()` later.
+
+To detect again in the same process, such as between tests, call `Environment::reset()` and unset `ENVIRONMENT_TYPE` with `putenv('ENVIRONMENT_TYPE')`. The reset also drops your custom platforms, stacks and contexts, so pass them to `init()` again. `Environment::reset(TRUE)` restores the default fallback too.
 
 The fallback applies only when a platform is active but returns no type. It defaults to `development`, which keeps local settings out of production and production settings out of local.
 
@@ -244,8 +252,8 @@ The following table lists the signal each hosting platform reads and the values 
 | Acquia | `AH_SITE_ENVIRONMENT` | `prod` | `stage`, `test` | `dev` | any other name, such as an `ode*` on-demand environment |
 | Pantheon | `PANTHEON_ENVIRONMENT` | `live` | `test` | `dev` | any other name (multidev) |
 | Skpr | `SKPR_ENV` | `prod` | `stg` | `dev` | any other name |
-| Lagoon | `LAGOON_ENVIRONMENT_TYPE` | env-type `production`, or the `ENVIRONMENT_PRODUCTION_BRANCH` branch | `main`/`master`, `release/*`, `hotfix/*` | `develop` branch | env-type `development` on any other branch |
-| Upsun | `PLATFORM_ENVIRONMENT_TYPE` | type `production` | type `staging`, or type `development` on `main`/`master`, `release/*`, `hotfix/*` | type `development` on the `develop` branch | type `development` on any other branch |
+| Lagoon | `LAGOON_ENVIRONMENT_TYPE` | env-type `production`, or the `ENVIRONMENT_PRODUCTION_BRANCH` branch | `main`/`master`, `release/*`, `hotfix/*` | `develop` branch | env-type `development` on any other branch, or any other or missing env-type |
+| Upsun | `PLATFORM_ENVIRONMENT_TYPE` | type `production` | type `staging`, or type `development` on `main`/`master`, `release/*`, `hotfix/*` | type `development` on the `develop` branch | type `development` on any other branch, or any other type |
 | Tugboat | `TUGBOAT_PREVIEW_ID` | never | never | never | always |
 
 Every hosting platform except Lagoon is active when its signal is set. Lagoon is active when `LAGOON_KUBERNETES` is set, and reads its type from `LAGOON_ENVIRONMENT_TYPE`. Pantheon ignores a `PANTHEON_ENVIRONMENT` of `ddev` or `lando`, which some local development tools set.
@@ -391,7 +399,7 @@ class CustomContext implements ContextInterface {
 Environment::init(contexts: [new CustomContext($config)]);
 ```
 
-A context you register with a built-in context's ID, such as `drupal`, replaces that built-in.
+A context you register with a built-in context's ID, such as `drupal`, replaces that built-in. At most 1 context can be active, and 2 active contexts throw an exception. `Environment::getActiveContext()` returns the active context, or `NULL` when none is active.
 
 ## 🔑 Environment variables
 
@@ -401,15 +409,15 @@ The following table lists the variables you set yourself, to override detection 
 |----------|--------|------------|------------|
 | `ENVIRONMENT_TYPE` | If set before detection, the value is used verbatim and overrides all detection (handy for forcing a type while debugging); the resolved type is written back here either way. | Core | Detection runs and populates it. |
 | `CI` | When no platform is active, a truthy value resolves the type to `ci` instead of `local`. Most CI providers set it automatically. | Core | Treated as not-CI, so `local`. |
-| `ENVIRONMENT_PRODUCTION_BRANCH` | Names the Git branch deployed as production, so that branch resolves to `production`. With `LAGOON_PROJECT` set and `LAGOON_GIT_SAFE_BRANCH` unset, it also forms the Drupal `cache_prefix`. | Lagoon | Branches are typed by built-in conventions only. |
+| `ENVIRONMENT_PRODUCTION_BRANCH` | Names the Git branch deployed as production, so that branch resolves to `production`. With `LAGOON_PROJECT` set and `LAGOON_GIT_SAFE_BRANCH` unset, the branch name also forms the Drupal `cache_prefix`. | Lagoon | Branches are typed by built-in conventions only. |
 | `DRUPAL_CONFIG_PATH` | Sets the Drupal `config_sync_directory`. | Acquia | Falls back to the Acquia-provided `config_vcs_directory`. |
 | `DRUPAL_TMP_PATH` | Sets the Drupal `file_temp_path` explicitly; takes precedence over `DRUPAL_TMP_PATH_IS_SHARED`. | Acquia | `/tmp`, or the shared path when `DRUPAL_TMP_PATH_IS_SHARED` is set. |
-| `DRUPAL_TMP_PATH_IS_SHARED` | When truthy, points `file_temp_path` at the shared GFS mount (`/mnt/gfs/<group>.<env>/tmp`). | Acquia | `file_temp_path` stays `/tmp`. |
+| `DRUPAL_TMP_PATH_IS_SHARED` | When truthy and `AH_SITE_GROUP` is set, points `file_temp_path` at the shared GFS mount (`/mnt/gfs/<group>.<env>/tmp`). | Acquia | `file_temp_path` stays `/tmp`. |
 | `DRUPAL_ACQUIA_SETTINGS_FILE` | Overrides the path to the Acquia-provided `*-settings.inc` file that is included. | Acquia | `/var/www/site-php/<group>/<group>-settings.inc`. |
-| `LOCALDEV_URL` | The site's local development URL, added as a Drupal `trusted_host_patterns` entry (the scheme is stripped). | Container stack | Only the built-in service-host allowlist (`web`, `app`, `webserver`, `nginx`, `apache`, `apache2`) is added. |
-| `SERVICE_HOSTS` | Comma-separated internal service hostnames merged with the built-in container allowlist into a single Drupal `trusted_host_patterns` alternation regex (entries are trimmed, blanks dropped and regex metacharacters escaped). | Container stack | Only the built-in service-host allowlist (`web`, `app`, `webserver`, `nginx`, `apache`, `apache2`) is added. |
+| `LOCALDEV_URL` | The site's local development URL, whose host is added as a Drupal `trusted_host_patterns` entry (the scheme, port, path and credentials are dropped). | Container, DDEV and Lando stacks | No entry is added for the local URL. |
+| `SERVICE_HOSTS` | Comma-separated internal service hostnames merged with the built-in container allowlist into a single Drupal `trusted_host_patterns` alternation regex (entries are trimmed, blanks dropped and regex metacharacters escaped). | Container, DDEV and Lando stacks | Only the built-in service-host allowlist (`web`, `app`, `webserver`, `nginx`, `apache`, `apache2`) is added. |
 
-The `DRUPAL_*` variables take effect only when the [Drupal](#-contexts) context is active.
+The `DRUPAL_*` variables, `LOCALDEV_URL` and `SERVICE_HOSTS` take effect only when the [Drupal](#-contexts) context is active.
 
 ## 🤝 Contribute
 
@@ -417,7 +425,7 @@ The `DRUPAL_*` variables take effect only when the [Drupal](#-contexts) context 
 
 ## 🔒 Security
 
-The detector trusts the PHP process environment. It reads environment variables and a few fixed files, such as `/.dockerenv` and `/proc/1/cgroup`, to detect the platform and the stack. Anyone who can set environment variables for the process controls the detected type and the settings the detector writes. A pre-set `ENVIRONMENT_TYPE` replaces detection.
+The detector trusts the PHP process environment. It reads environment variables and a few fixed files, such as `/.dockerenv` and `/proc/1/cgroup`, to detect the platform and the stack. Anyone who can set environment variables for the process controls the detected type and the settings the detector writes. A pre-set `ENVIRONMENT_TYPE` replaces the detected type.
 
 The detector writes the type to the `ENVIRONMENT_TYPE` environment variable. When the Drupal context is active, it also writes Drupal settings, such as `trusted_host_patterns`, file paths and reverse proxy settings. Variables such as `LAGOON_ROUTES`, `PLATFORM_ROUTES`, `SERVICE_HOSTS` and `LOCALDEV_URL` become `trusted_host_patterns` entries. On Skpr, a request with an `X-Forwarded-For` header turns on Drupal's reverse proxy settings, limited to Skpr's IP ranges.
 
