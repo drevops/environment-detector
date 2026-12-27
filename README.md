@@ -43,7 +43,7 @@ composer require drevops/environment-detector
 The detector works in any PHP application and ships a turnkey integration for Drupal.
 
 > [!WARNING]
-> The detector resolves a host it doesn't recognize to `local`. If your host isn't one of the [built-in platforms](#-platforms), set the `ENVIRONMENT_TYPE` environment variable on each of its environments, such as `production` on the live site. Otherwise, the live site runs with your local settings, such as verbose errors.
+> The detector resolves a host it doesn't recognize to `local`, or to `ci` when `CI` is set. If your host isn't one of the [built-in platforms](#-platforms), set the `ENVIRONMENT_TYPE` environment variable on each of its environments, such as `production` on the live site. A live site detected as `local` runs with your local settings, such as verbose errors.
 
 ### Drupal
 
