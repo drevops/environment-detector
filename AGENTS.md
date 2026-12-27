@@ -4,7 +4,7 @@ This file provides guidance to AI agents when working with code in this reposito
 
 ## Development Commands
 
-**Always use the Composer scripts below - never invoke the underlying binaries directly** (`vendor/bin/phpstan`, `vendor/bin/phpcs`, `vendor/bin/phpunit`, `vendor/bin/rector`, `vendor/bin/phpbench`, etc.). The scripts set the correct config, paths, and environment, so a raw invocation can silently diverge from CI.
+**Always use the Composer scripts below - never invoke the underlying binaries directly** (`vendor/bin/phpstan`, `vendor/bin/phpcs`, `vendor/bin/phpunit`, `vendor/bin/rector`, `vendor/bin/phpbench`). The scripts set the correct config, paths, and environment, so a raw invocation can silently diverge from CI.
 
 ### Linting and Code Quality
 - `composer lint` - Run all code quality checks (PHPCS, PHPStan, Rector dry-run)
@@ -29,19 +29,19 @@ This file provides guidance to AI agents when working with code in this reposito
 
 This is a PHP library for zero-config environment type detection across multiple hosting providers and development environments.
 
-Detection is modelled as nested rings. A run wraps from an outer ring down to the application: a **Platform** contains a **Stack**, which contains the runtime, which contains the application **Context**. Only the outermost ring (Platform) decides the environment type; an empty outer ring means the run is local.
+Detection is modeled as nested rings. A run wraps from an outer ring down to the application: a **Platform** contains a **Stack**, which contains the runtime, which contains the application **Context**. Only the outermost ring (Platform) decides the environment type; an empty outer ring means the run is local.
 
 ### Core Components
 
 **Environment Class (`src/Environment.php`)**
 - Main entry point and static facade
 - Manages platform/stack/context registration and discovery
-- Provides convenience methods: `isLocal()`, `isProd()`, `isDev()`, etc.
+- Provides convenience methods: `isLocal()`, `isCi()`, `isDev()`, `isPreview()`, `isStage()`, `isProd()`, `is()`
 - Handles the fallback type
 - Populates `ENVIRONMENT_TYPE` environment variable
 
 **Platform System (`src/Platforms/`)**
-- The outermost ring - hosting providers (Acquia, Lagoon, etc.) and CI services (GitHub Actions, etc.)
+- The outermost ring - hosting providers (Acquia, Lagoon, Pantheon, Skpr, Tugboat, Upsun) and CI services (CircleCI, GitHub Actions, GitLab CI)
 - Platforms implement `PlatformInterface` and extend `AbstractPlatform`
 - The ONLY ring that carries the environment type
 - At most one platform can be active at a time (two active platforms is a misconfiguration and throws)
@@ -88,7 +88,7 @@ Detection is modelled as nested rings. A run wraps from an outer ring down to th
 ## Testing Approach
 
 - PHPUnit 12 with strict configuration
-- Test base classes: `EnvironmentDetectorTestCase`, `PlatformTestCase`, `StackTestCase`, `ContextTestCase`
+- Test base classes: `EnvironmentDetectorTestCase`, `PlatformTestCase`, `StackTestCase`
 - Coverage reports generated in `.logs/.coverage-html/`
 - Fixtures stored in `tests/fixtures/` for platform-specific data
 
@@ -99,9 +99,9 @@ Detection is modelled as nested rings. A run wraps from an outer ring down to th
   - `DetectionBenchmark` - cold detection of the local environment, of an active Drupal context on the native and container stacks, of an active platform resolving its type, and of the full platform + stack + context path
   - `InitBenchmark` - repeated `isProd()` type checks once the environment is warm
   - `DiscoveryBenchmark` - how registering extra platforms/stacks/contexts (0,1,2,5,10) scales the cold detection cost
-- Reports generated as JSON and HTML in `.logs/performance-report.*`
+- Reports generated as JSON, HTML and CSV in `.logs/performance-report.*`
 - CI runs performance tests without xdebug/pcov for accurate measurements
-- See `benchmarks/README.md` for the latest performance verdict and the identified optimization opportunities
+- See `benchmarks/README.md` for the performance verdict and the design choices that keep detection fast
 
 #### Baseline Management
 
@@ -113,8 +113,10 @@ Detection is modelled as nested rings. A run wraps from an outer ring down to th
 ## File Structure
 
 ```
+environment.drupal.php       # Drupal entry point, required from settings.php
 src/
 ├── Environment.php          # Main facade class
+├── DispatchesContextualizationTrait.php # Calls the settings method for the active context
 ├── Platforms/               # Outermost ring - hosting and CI; decides the type
 │   ├── PlatformInterface.php
 │   ├── AbstractPlatform.php
@@ -126,6 +128,7 @@ src/
 └── Contexts/                # App/framework where settings land
     ├── ContextInterface.php
     ├── AbstractContext.php
+    ├── DrupalContextualizerInterface.php # Implemented by platforms and stacks with Drupal settings
     └── [SpecificContext].php
 ```
 

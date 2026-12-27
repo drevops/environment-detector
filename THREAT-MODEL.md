@@ -83,7 +83,7 @@ The owners haven't listed any class yet.
 
 - paths: `environment.drupal.php`, `src/Contexts/**`, `src/DispatchesContextualizationTrait.php`, `src/Platforms/Acquia.php`, `src/Platforms/Skpr.php`
 - reached by: P4, P5
-- input: `AH_SITE_GROUP`, `AH_SITE_ENVIRONMENT`, `DRUPAL_ACQUIA_SETTINGS_FILE`, `DRUPAL_CONFIG_PATH`, `DRUPAL_TMP_PATH`, the Skpr `config.json` and the class name of a custom context
+- input: `AH_SITE_GROUP`, `AH_SITE_ENVIRONMENT`, `DRUPAL_ACQUIA_SETTINGS_FILE`, `DRUPAL_CONFIG_PATH`, `DRUPAL_TMP_PATH`, `DRUPAL_TMP_PATH_IS_SHARED`, the Skpr `config.json` and the class name of a custom context
 - invariants:
   - I12 The Acquia settings file is the only file the library loads with `require` at a path from the environment. The path comes only from `DRUPAL_ACQUIA_SETTINGS_FILE` and `AH_SITE_GROUP`. Enforced: `src/Platforms/Acquia.php` `contextualizeDrupal()`.
   - I13 The dynamic method call uses the short class name of a context object that already implements `ContextInterface`. Enforced: `src/DispatchesContextualizationTrait.php` `contextualize()`.
