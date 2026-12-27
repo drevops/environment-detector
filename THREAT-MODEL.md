@@ -99,11 +99,11 @@ The owners haven't listed any class yet.
   - I15 Every workflow sets `permissions: {}`, and each job asks only for the scopes it uses. Enforced: `.github/workflows/*.yml`.
   - I16 No workflow uses the `pull_request_target` trigger, so code from a fork runs with a read-only token and no secrets. Enforced: `on:` in `.github/workflows/*.yml`.
   - I17 Every action is pinned to a commit, and the Semgrep image is pinned to a digest. Enforced: `uses:` in `.github/workflows/*.yml` and the Semgrep step of `.github/workflows/audit.yml`.
-  - I18 Every checkout sets `persist-credentials: false`, except the one in the manual `refresh-baseline` job, which pushes a commit. Enforced: `.github/workflows/*.yml`.
+  - I18 Every checkout sets `persist-credentials: false`, except the one in the manual `commit-baseline` job. That job pushes a commit and runs no project or dependency code. Enforced: `.github/workflows/*.yml`.
   - I19 The benchmark trend is posted only to an issue opened by an owner, member or collaborator. Enforced: `.github/workflows/benchmark-php.yml` "Find performance benchmarks issue".
   - I20 Titles in the draft release notes can't create links, images or mentions. The notes print no Git author name. Enforced: `.github/release-drafter.yml` `change-title-escapes`, `change-template`, `commit-template` and `template`.
   - I21 Renovate tracks each action by its full version and waits for a minimum release age. It leaves major updates and security updates open for a maintainer. Enforced: `renovate.json` `extends`, `minimumReleaseAge`, `vulnerabilityAlerts`, `packageRules`.
-- sinks: `git push` in `refresh-baseline`, the draft release, comments on issues and pull requests, and Renovate automerge
+- sinks: `git push` in `commit-baseline`, the draft release, comments on issues and pull requests, and Renovate automerge
 
 ## Global invariants
 

@@ -59,6 +59,17 @@ final class RepositoryConfigTest extends TestCase {
     $this->assertSame('3 days', $config['minimumReleaseAge']);
   }
 
+  public function testBaselineCommitJobRunsNoDependencyCode(): void {
+    $jobs = preg_split('/^  (?=[a-z-]+:$)/m', self::readFile('.github/workflows/benchmark-php.yml'));
+    $this->assertIsArray($jobs);
+
+    $write_jobs = array_values(array_filter($jobs, static fn(string $job): bool => str_contains($job, 'contents: write')));
+
+    $this->assertCount(1, $write_jobs);
+    $this->assertStringStartsWith('commit-baseline:', $write_jobs[0]);
+    $this->assertStringNotContainsString('composer', $write_jobs[0]);
+  }
+
   protected static function readFile(string $path): string {
     return (string) file_get_contents(__DIR__ . '/../' . $path);
   }
