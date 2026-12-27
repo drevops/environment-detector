@@ -101,8 +101,8 @@ The owners haven't listed any class yet.
   - I17 Every action is pinned to a commit, and the Semgrep image is pinned to a digest. Enforced: `uses:` in `.github/workflows/*.yml` and the Semgrep step of `.github/workflows/audit.yml`.
   - I18 Every checkout sets `persist-credentials: false`, except the one in the manual `refresh-baseline` job, which pushes a commit. Enforced: `.github/workflows/*.yml`.
   - I19 The benchmark trend is posted only to an issue opened by an owner, member or collaborator. Enforced: `.github/workflows/benchmark-php.yml` "Find performance benchmarks issue".
-  - I20 Titles in the draft release notes can't create links, images or mentions. Enforced: `.github/release-drafter.yml` `change-title-escapes`.
-  - I21 Renovate waits for a minimum release age, and it leaves major updates and security updates open for a maintainer. Enforced: `renovate.json` `minimumReleaseAge`, `vulnerabilityAlerts`, `packageRules`.
+  - I20 Titles in the draft release notes can't create links, images or mentions. The notes print no Git author name. Enforced: `.github/release-drafter.yml` `change-title-escapes`, `change-template`, `commit-template` and `template`.
+  - I21 Renovate tracks each action by its full version and waits for a minimum release age. It leaves major updates and security updates open for a maintainer. Enforced: `renovate.json` `extends`, `minimumReleaseAge`, `vulnerabilityAlerts`, `packageRules`.
 - sinks: `git push` in `refresh-baseline`, the draft release, comments on issues and pull requests, and Renovate automerge
 
 ## Global invariants
