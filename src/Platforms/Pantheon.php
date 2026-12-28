@@ -31,9 +31,6 @@ class Pantheon extends AbstractPlatform {
    * {@inheritdoc}
    */
   public function type(): ?string {
-    // @todo Review this implementation as some implementations may consider
-    // 'dev', 'test' and 'live' as being the 'production' environment from the
-    // perspective of the application.
     return match (getenv('PANTHEON_ENVIRONMENT')) {
       'dev' => Environment::DEVELOPMENT,
       'test' => Environment::STAGE,
