@@ -8,6 +8,7 @@ parameters:
 
   paths:
     - benchmarks
+    - environment.drupal.php
     - src
     - tests
 

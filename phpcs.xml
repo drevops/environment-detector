@@ -18,6 +18,7 @@
     <arg name="colors"/>
 
     <file>benchmarks</file>
+    <file>environment.drupal.php</file>
     <file>src</file>
     <file>tests</file>
 
