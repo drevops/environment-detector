@@ -50,8 +50,8 @@ class Drupal extends AbstractContext {
    * {@inheritdoc}
    */
   public function active(): bool {
-    // A populated hash_salt (settings.php) or a site UUID (installed config)
-    // only exist once Drupal has bootstrapped, so either one signals Drupal.
+    // Either value signals Drupal as soon as settings.php sets it. The UUID is
+    // read from the $config overrides, not from the installed config.
     return !empty($this->settings['hash_salt']) || !empty($this->config['system.site']['uuid']);
   }
 
