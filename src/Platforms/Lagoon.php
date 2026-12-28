@@ -21,6 +21,11 @@ class Lagoon extends AbstractPlatform implements DrupalContextualizerInterface {
   public const ID = 'lagoon';
 
   /**
+   * The Git branch name that designates the development environment.
+   */
+  protected const DEVELOPMENT_BRANCH = 'develop';
+
+  /**
    * {@inheritdoc}
    */
   public function active(): bool {
