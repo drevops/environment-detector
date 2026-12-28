@@ -4,13 +4,13 @@ This file provides guidance to AI agents when working with code in this reposito
 
 ## Development Commands
 
-**Always use the Composer scripts below - never invoke the underlying binaries directly** (`vendor/bin/phpstan`, `vendor/bin/phpcs`, `vendor/bin/phpunit`, `vendor/bin/rector`, `vendor/bin/phpbench`). The scripts set the correct config, paths, and environment, so a raw invocation can silently diverge from CI.
+**Always use the following Composer scripts - never invoke the underlying binaries directly** (`vendor/bin/phpstan`, `vendor/bin/phpcs`, `vendor/bin/phpunit`, `vendor/bin/rector`, `vendor/bin/phpbench`). The scripts set the correct config, paths and environment, so a raw invocation can silently diverge from CI.
 
-### Linting and Code Quality
+### Code quality
 - `composer lint` - Run all code quality checks (PHPCS, PHPStan, Rector dry-run)
 - `composer lint-fix` - Fix code quality issues (Rector + PHPCBF)
 
-### Testing
+### Tests
 - `composer test` - Run PHPUnit tests without coverage
 - `composer test-coverage` - Run PHPUnit tests with coverage reports
 
@@ -19,7 +19,7 @@ This file provides guidance to AI agents when working with code in this reposito
 - `composer benchmark-baseline` - Update the performance baseline (after performance improvements or significant changes)
 - `composer benchmark -- --filter=DiscoveryBenchmark` - Run specific performance benchmark
 
-### Single Test Execution
+### Single test
 - `composer test -- --filter=testMethodName` - Run specific test method
 
 ### Other Commands
@@ -48,7 +48,7 @@ Detection is modeled as nested rings. A run wraps from an outer ring down to the
 - Platforms map internal states to standard types: `ci`, `development`, `preview`, `stage`, `production`
 
 **Stack System (`src/Stacks/`)**
-- Inner ring - the substrate the environment runs in (the native host, a container, or a more specific container like DDEV or Lando)
+- Inner ring - the substrate the environment runs in (the native host, a container or a more specific container like DDEV or Lando)
 - A specific container extends `Container`; `Container` is the generic container fallback, and `Native` (the bare-metal host) is registered last so a stack is always active
 - Stacks never carry the environment type (no `type()`) and never collide with a platform
 - Exactly 1 stack is always active - the most specific container that matches, or the native host on bare metal; the active stack may contribute settings
@@ -80,12 +80,12 @@ Detection is modeled as nested rings. A run wraps from an outer ring down to the
 ## Code Standards
 
 - PHP 8.3+ required with strict types
-- Follows Drupal coding standards via PHPCS
+- Follows Drupal coding standards through PHPCS
 - PHPStan level 9 static analysis
 - Rector for code modernization
 - All code must have `declare(strict_types=1)`
 
-## Testing Approach
+## Test approach
 
 - PHPUnit 12 with strict configuration
 - Test base classes: `EnvironmentDetectorTestCase`, `PlatformTestCase`, `StackTestCase`
@@ -94,10 +94,14 @@ Detection is modeled as nested rings. A run wraps from an outer ring down to the
 
 ### Performance Testing
 
-- PHPBench measures the real detection and contextualization hot paths. Cold-path subjects reset the detector each revolution (so a full once-per-request detection is measured, not a warm early return); the warm subject keeps a per-iteration reset to measure repeated checks.
+- PHPBench measures the real detection and contextualization hot paths. Cold-path subjects reset the detector each revolution, so they measure a full once-per-request detection. Without the reset, they'd measure a warm early return. The warm subject keeps a per-iteration reset to measure repeated checks.
 - Benchmarks in `benchmarks/` directory measure:
-  - `DetectionBenchmark` - cold detection of the local environment, of an active Drupal context on the native and container stacks, of an active platform resolving its type, and of the full platform + stack + context path
-  - `InitBenchmark` - repeated `isProd()` type checks once the environment is warm
+  - `DetectionBenchmark` - cold detection of the following:
+    - The local environment
+    - An active Drupal context on the native and container stacks
+    - An active platform resolving its type
+    - The full platform + stack + context path
+  - `InitBenchmark` - repeated `isProd()` type checks on a warm environment
   - `DiscoveryBenchmark` - how registering extra platforms/stacks/contexts (0,1,2,5,10) scales the cold detection cost
 - Reports generated as JSON, HTML and CSV in `.logs/performance-report.*`
 - CI runs performance tests without xdebug/pcov for accurate measurements
@@ -106,8 +110,8 @@ Detection is modeled as nested rings. A run wraps from an outer ring down to the
 #### Baseline Management
 
 - Baselines stored in `.phpbench/storage/` directory (tracked in git)
-- The benchmark is report-only: it runs on every pull request and posts its comparison against the committed baseline, but never fails CI. Each CI run lands on a different shared runner whose speed varies ~15-25% between jobs, so a committed-baseline hard gate cannot be made reliable (a reliable gate would require measuring baseline and candidate in the same job on the same runner)
-- The committed baseline is the comparison reference, generated on a CI runner; refresh it by running the "Benchmark PHP" workflow manually (`workflow_dispatch`) on the target branch, which regenerates it on the runner, removes the previous one, and commits the single replacement back
+- The benchmark is report-only: it runs on every pull request and posts its comparison against the committed baseline, but never fails CI. Each CI run lands on a different shared runner whose speed varies ~15-25% between jobs, so a hard gate against a committed baseline can't be made reliable. A reliable gate would require measuring baseline and candidate in the same job on the same runner
+- The committed baseline is the comparison reference, generated on a CI runner. To refresh it, run the "Benchmark PHP" workflow manually (`workflow_dispatch`) on the target branch. The workflow regenerates the baseline on the runner, removes the previous one and commits the single replacement back
 - Results are also posted as a running trend on the "Performance benchmarks" issue on each push to main
 
 ## File Structure
