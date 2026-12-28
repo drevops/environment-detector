@@ -123,10 +123,12 @@ class Container extends AbstractStack implements DrupalContextualizerInterface {
     $url = getenv('LOCALDEV_URL');
     if (is_string($url) && $url !== '') {
       $host = parse_url($url, PHP_URL_HOST);
+
       if (!is_string($host) || $host === '') {
         // A bare host with no scheme parses as a path, so retry with one.
         $host = parse_url('http://' . ltrim($url, '/'), PHP_URL_HOST);
       }
+
       if (is_string($host) && $host !== '') {
         $settings['trusted_host_patterns'][] = '^' . preg_quote($host, '#') . '$';
       }

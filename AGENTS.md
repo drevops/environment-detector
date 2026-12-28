@@ -44,20 +44,20 @@ Detection is modeled as nested rings. A run wraps from an outer ring down to the
 - The outermost ring - hosting providers (Acquia, Lagoon, Pantheon, Skpr, Tugboat, Upsun) and CI services (CircleCI, GitHub Actions, GitLab CI)
 - Platforms implement `PlatformInterface` and extend `AbstractPlatform`
 - The ONLY ring that carries the environment type
-- At most one platform can be active at a time (two active platforms is a misconfiguration and throws)
-- Platforms map internal states to standard types: `local`, `ci`, `development`, `preview`, `stage`, `production`
+- At most 1 platform can be active at a time (2 active platforms is a misconfiguration and throws)
+- Platforms map internal states to standard types: `ci`, `development`, `preview`, `stage`, `production`
 
 **Stack System (`src/Stacks/`)**
 - Inner ring - the substrate the environment runs in (the native host, a container, or a more specific container like DDEV or Lando)
 - A specific container extends `Container`; `Container` is the generic container fallback, and `Native` (the bare-metal host) is registered last so a stack is always active
 - Stacks never carry the environment type (no `type()`) and never collide with a platform
-- Exactly one stack is always active - the most specific container that matches, or the native host on bare metal; the active stack may contribute settings
+- Exactly 1 stack is always active - the most specific container that matches, or the native host on bare metal; the active stack may contribute settings
 
 **Context System (`src/Contexts/`)**
 - The app/framework where settings land - apply changes after environment detection
-- Currently supports Drupal context modifications
+- Drupal is the only built-in context
 - Contexts implement `ContextInterface` and extend `AbstractContext`
-- At most one context can be active at a time
+- At most 1 context can be active at a time
 
 ### Key Patterns
 

@@ -75,9 +75,11 @@ class Acquia extends AbstractPlatform implements DrupalContextualizerInterface {
     }
 
     $settings['file_temp_path'] = '/tmp';
+
     if (is_string($group) && $group !== '' && getenv('DRUPAL_TMP_PATH_IS_SHARED')) {
       $settings['file_temp_path'] = sprintf('/mnt/gfs/%s.%s/tmp', $group, (string) getenv('AH_SITE_ENVIRONMENT'));
     }
+
     $tmp_path = getenv('DRUPAL_TMP_PATH');
     if (is_string($tmp_path) && $tmp_path !== '') {
       $settings['file_temp_path'] = $tmp_path;
