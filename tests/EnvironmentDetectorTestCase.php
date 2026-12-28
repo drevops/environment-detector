@@ -46,6 +46,14 @@ class EnvironmentDetectorTestCase extends TestCase {
     static::envUnsetPrefix('DOCKER');
     static::envUnsetPrefix('RUNNER_');
     static::envUnsetPrefix('CI');
+
+    // Isolate the applied settings from the host in the same way.
+    static::envUnset('LOCALDEV_URL');
+    static::envUnset('SERVICE_HOSTS');
+    static::envUnsetPrefix('DRUPAL_');
+
+    // PHP CLI also copies the host's environment variables into $_SERVER.
+    unset($_SERVER['HTTP_X_FORWARDED_FOR']);
   }
 
   /**
