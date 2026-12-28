@@ -66,10 +66,11 @@ use DrevOps\EnvironmentDetector\Stacks\StackInterface;
  * may then apply their own context-specific changes on top of the same target.
  * At most 1 context can be active at a time.
  *
- * The discovered type is statically cached to be performant. The cache can be
- * reset using the ::reset() method, which resets the active platform, stack
- * and context and the registered platforms, stacks and contexts. Call
- * ::reset(TRUE) to also reset the fallback type.
+ * The active and registered platforms, stacks and contexts are statically
+ * cached to be performant. The ::reset() method clears them, along with the
+ * cached container probe result. Call ::reset(TRUE) to also reset the fallback
+ * type. Neither call clears the detected type: to detect it again, the caller
+ * also unsets the `ENVIRONMENT_TYPE` environment variable.
  *
  * ** ENVIRONMENT_TYPE **
  *
@@ -364,10 +365,17 @@ class Environment {
   }
 
   /**
-   * Reset the detected environment type.
+   * Reset the detector, but keep the detected environment type.
+   *
+   * Clears the active and registered platforms, stacks and contexts, and the
+   * cached container probe result. The next ::init() call runs in full.
+   *
+   * The type stays in the `ENVIRONMENT_TYPE` environment variable, and the next
+   * detection reuses it. To detect the type again, the caller also unsets the
+   * variable with `putenv('ENVIRONMENT_TYPE')`.
    *
    * @param bool $all
-   *   Whether to reset all settings.
+   *   Whether to also reset the fallback type to Environment::DEVELOPMENT.
    */
   public static function reset(bool $all = FALSE): void {
     static::$platform = NULL;
