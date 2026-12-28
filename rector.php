@@ -5,7 +5,8 @@
  * Rector configuration.
  *
  * Usage:
- * ./vendor/bin/rector process .
+ * - composer lint: runs PHPCS, PHPStan, then Rector as a dry run.
+ * - composer lint-fix: applies the Rector changes, then runs PHPCBF.
  */
 
 declare(strict_types=1);
