@@ -14,11 +14,15 @@ use DrevOps\EnvironmentDetector\Environment;
 abstract class AbstractBenchmark {
 
   /**
-   * Every env var a built-in platform or stack reads to detect itself.
+   * Every env var the built-in platforms, stacks and contexts read.
    *
-   * A CI runner exports its own platform signals, such as GITHUB_WORKFLOW on
-   * GitHub Actions. Left set, they activate a second platform and make
-   * detection non-deterministic, or collide with the benchmark scenario.
+   * Some decide the active platform, the active stack or the environment type.
+   * A CI runner exports its own, such as GITHUB_WORKFLOW on GitHub Actions.
+   * Left set, they activate a second platform and make detection
+   * non-deterministic, or collide with the benchmark scenario.
+   *
+   * Others, such as PLATFORM_ROUTES, only shape the settings that a platform
+   * or stack applies. Left set, they change the work a scenario measures.
    *
    * Clearing these does not mask the container filesystem probes
    * (/.dockerenv, /proc/1/cgroup), so a scenario that depends on the stack
@@ -38,6 +42,7 @@ abstract class AbstractBenchmark {
     'DRUPAL_TMP_PATH',
     'DRUPAL_TMP_PATH_IS_SHARED',
     'ENVIRONMENT_PRODUCTION_BRANCH',
+    'ENVIRONMENT_TYPE',
     'GITHUB_WORKFLOW',
     'GITLAB_CI',
     'IS_DDEV_PROJECT',
@@ -52,6 +57,7 @@ abstract class AbstractBenchmark {
     'PANTHEON_ENVIRONMENT',
     'PLATFORM_BRANCH',
     'PLATFORM_ENVIRONMENT_TYPE',
+    'PLATFORM_ROUTES',
     'SERVICE_HOSTS',
     'SKPR_ENV',
     'TUGBOAT_PREVIEW_ID',
@@ -64,9 +70,6 @@ abstract class AbstractBenchmark {
    * platform and stack env vars never leak into the measurement.
    */
   protected function neutralizeEnvironment(): void {
-    putenv('ENVIRONMENT_TYPE');
-    unset($_ENV['ENVIRONMENT_TYPE'], $_SERVER['ENVIRONMENT_TYPE']);
-
     foreach (static::SIGNAL_ENV_VARS as $name) {
       putenv($name);
       unset($_ENV[$name], $_SERVER[$name]);
