@@ -129,6 +129,26 @@ final class EnvironmentTest extends EnvironmentDetectorTestCase {
     $this->assertSame(Environment::LOCAL, getenv('ENVIRONMENT_TYPE'));
   }
 
+  #[DataProvider('dataProviderResetKeepsType')]
+  public function testResetKeepsType(bool $all): void {
+    $platform = $this->mockPlatform(Environment::STAGE, TRUE, id: 'reset-keeps-type-platform');
+
+    Environment::init(contextualize: FALSE, platforms: [$platform]);
+    $this->assertSame(Environment::STAGE, getenv('ENVIRONMENT_TYPE'));
+
+    Environment::reset($all);
+    $this->assertSame(Environment::STAGE, getenv('ENVIRONMENT_TYPE'));
+
+    Environment::init(contextualize: FALSE);
+    $this->assertSame(Environment::STAGE, getenv('ENVIRONMENT_TYPE'));
+    $this->assertNull(Environment::getActivePlatform());
+  }
+
+  public static function dataProviderResetKeepsType(): \Iterator {
+    yield 'reset' => [FALSE];
+    yield 'reset all' => [TRUE];
+  }
+
   public function testResetAll(): void {
     Environment::init(contextualize: FALSE, fallback: Environment::STAGE);
     $this->assertSame(Environment::LOCAL, getenv('ENVIRONMENT_TYPE'));
