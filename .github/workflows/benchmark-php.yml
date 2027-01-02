@@ -83,7 +83,7 @@ jobs:
       - name: Comment PR with performance results
         # A fork pull request gets a read-only token, so the comment would fail.
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('.logs/performance-report.html') != ''
-        uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
+        uses: peter-evans/create-or-update-comment@e9ce7558a3004160b6faead2e02f5b034f67f4ce # v5.0.2
         with:
           issue-number: ${{ github.event.pull_request.number }}
           body-path: pr_comment.md
@@ -114,7 +114,7 @@ jobs:
 
       - name: Post performance results to issue
         if: github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.find-issue.outputs.issue-number != ''
-        uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
+        uses: peter-evans/create-or-update-comment@e9ce7558a3004160b6faead2e02f5b034f67f4ce # v5.0.2
         with:
           issue-number: ${{ steps.find-issue.outputs.issue-number }}
           body-path: issue_comment.md
